@@ -9,155 +9,128 @@
 <style>
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 body {
-  background: #0b1110;
+  margin: 0;
+  padding: 20px;
+  background: #071510;
   color: white;
   font-family: Arial, sans-serif;
-  padding: 20px;
 }
 
 header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 28px;
-}
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-}
-
-.logo span {
-  color: #45e59a;
-}
-
-.status {
-  color: #45e59a;
-  font-size: 12px;
-}
-
-h2 {
-  font-size: 25px;
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  color: #9ba9a3;
+  text-align: center;
   margin-bottom: 22px;
-  font-size: 14px;
 }
 
-.camera {
-  width: 100%;
-  height: 270px;
-  background: #18211e;
-  border: 1px solid #34443c;
-  border-radius: 18px;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: none;
-  transform: scaleX(-1);
-}
-
-.camera-message {
-  text-align: center;
-  color: #a8b8ae;
-  padding: 20px;
-  line-height: 1.8;
-}
-
-.camera-message strong {
-  display: block;
-  color: white;
-  font-size: 17px;
-}
-
-.counter {
-  text-align: center;
-  margin: 28px 0;
-}
-
-.counter-label {
-  color: #9ba9a3;
-  font-size: 13px;
+h1 {
+  color: #55e69a;
   letter-spacing: 2px;
 }
 
-.number {
-  font-size: 75px;
+.subtitle {
+  color: #a9bdb2;
+  font-size: 14px;
+}
+
+.camera-box {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  background: #14271e;
+  border: 2px solid #28583e;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.camera-title {
+  padding: 14px;
+  color: #55e69a;
   font-weight: bold;
-  color: #45e59a;
-  margin-top: 5px;
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 240px;
+  max-height: 65vh;
+  object-fit: contain;
+  background: black;
+}
+
+.status {
+  text-align: center;
+  padding: 14px;
+  color: #c3d5ca;
+  font-size: 14px;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 22px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 650px;
+  margin: 20px auto;
 }
 
 .stat {
-  background: #18211e;
-  padding: 18px;
+  background: #14271e;
   border-radius: 14px;
+  padding: 16px 5px;
   text-align: center;
 }
 
-.stat p {
-  color: #9ba9a3;
-  font-size: 13px;
-  margin-bottom: 8px;
+.number {
+  font-size: 27px;
+  font-weight: bold;
+  color: #55e69a;
 }
 
-.stat strong {
-  font-size: 25px;
+.stat-label {
+  color: #a9bdb2;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.buttons {
+  max-width: 650px;
+  margin: auto;
+  display: flex;
+  gap: 12px;
 }
 
 button {
-  width: 100%;
+  flex: 1;
+  padding: 15px 8px;
   border: none;
-  padding: 17px;
   border-radius: 12px;
-  background: #45e59a;
-  color: #07130d;
+  font-size: 15px;
   font-weight: bold;
-  font-size: 16px;
-  margin-bottom: 12px;
+  cursor: pointer;
 }
 
-button.secondary {
-  background: #25332d;
+#start {
+  background: #55e69a;
+  color: #071510;
+}
+
+#stop {
+  background: #30483a;
   color: white;
 }
 
-#message {
-  text-align: center;
-  color: #a8b8ae;
+.note {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: #14271e;
+  color: #a9bdb2;
   font-size: 13px;
-  line-height: 1.6;
-  margin-top: 10px;
-}
-
-footer {
-  color: #63736a;
+  line-height: 1.5;
   text-align: center;
-  font-size: 11px;
-  margin-top: 25px;
 }
 </style>
 </head>
@@ -165,107 +138,86 @@ footer {
 <body>
 
 <header>
-  <div class="logo">PUSHUP<span>COACH.</span></div>
-  <div class="status">● TRAINING MODE</div>
+  <h1>PUSHUPCOACH</h1>
+  <div class="subtitle">Train better. Count accurately.</div>
 </header>
 
-<h2>Let's get stronger.</h2>
-<p class="subtitle">Your personal push-up training assistant.</p>
-
-<div class="camera">
-  <video id="video" autoplay playsinline muted></video>
-  <div class="camera-message" id="placeholder">
-    <strong>📷 Camera Preview</strong>
-    Your live camera will appear here.
-    <br>Position your phone to see your full body.
-  </div>
-</div>
-
-<div class="counter">
-  <div class="counter-label">VERIFIED PUSH-UPS</div>
-  <div class="number" id="count">0</div>
+<div class="camera-box">
+  <div class="camera-title">LIVE CAMERA</div>
+  <video id="camera" autoplay playsinline muted></video>
+  <div class="status" id="status">Camera is not active</div>
 </div>
 
 <div class="stats">
   <div class="stat">
-    <p>Accepted</p>
-    <strong id="accepted">0</strong>
+    <div class="number" id="count">0</div>
+    <div class="stat-label">REPS</div>
   </div>
+
   <div class="stat">
-    <p>Rejected</p>
-    <strong id="rejected">0</strong>
+    <div class="number" id="accepted">0</div>
+    <div class="stat-label">ACCEPTED</div>
+  </div>
+
+  <div class="stat">
+    <div class="number" id="rejected">0</div>
+    <div class="stat-label">REJECTED</div>
   </div>
 </div>
 
-<button id="cameraButton" onclick="startCamera()">
-  ACTIVATE CAMERA
-</button>
-
-<button class="secondary" onclick="stopCamera()">
-  STOP CAMERA
-</button>
-
-<div id="message">
-  Camera and body detection are not yet initialized.
-  No repetitions are counted in this prototype.
+<div class="buttons">
+  <button id="start" onclick="startCamera()">START CAMERA</button>
+  <button id="stop" onclick="stopCamera()">STOP CAMERA</button>
 </div>
 
-<footer>
-  PUSHUPCOACH • YOUR FORM MATTERS
-</footer>
+<div class="note">
+  Camera preview prototype. Body tracking and verified push-up counting are not yet implemented.
+  <br><br>
+  Position your phone approximately 1.5–2 metres away, on the floor, in a side view.
+  Make sure your entire body fits in the camera frame.
+</div>
 
 <script>
-let cameraStream = null;
+let stream = null;
 
 async function startCamera() {
-  const message = document.getElementById("message");
-  const video = document.getElementById("video");
-  const placeholder = document.getElementById("placeholder");
-
-  if (!navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia) {
-    message.textContent =
-      "Camera access requires a secure HTTPS connection or supported local preview.";
-    return;
-  }
+  const video = document.getElementById("camera");
+  const status = document.getElementById("status");
 
   try {
-    message.textContent = "Requesting camera permission...";
+    if (stream) {
+      stopCamera();
+    }
 
-    cameraStream = await navigator.mediaDevices.getUserMedia({
+    status.textContent = "Opening back camera...";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
       video: {
-        facingMode: "user",
+        facingMode: { ideal: "environment" },
         width: { ideal: 1280 },
         height: { ideal: 720 }
-      },
-      audio: false
+      }
     });
 
-    video.srcObject = cameraStream;
-    video.style.display = "block";
-    placeholder.style.display = "none";
+    video.srcObject = stream;
+    await video.play();
 
-    message.textContent =
-      "Camera connected! Body detection is our next development step.";
+    status.textContent = "Camera active — position your full body in view.";
 
   } catch (error) {
-    message.textContent =
-      "Camera error: " + error.name +
-      ". Please allow camera permission and try again.";
+    status.textContent = "Camera error: " + error.message;
   }
 }
 
 function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
   }
 
-  document.getElementById("video").srcObject = null;
-  document.getElementById("video").style.display = "none";
-  document.getElementById("placeholder").style.display = "block";
-  document.getElementById("message").textContent =
-    "Camera stopped.";
+  document.getElementById("camera").srcObject = null;
+  document.getElementById("status").textContent = "Camera is stopped.";
 }
 </script>
 
