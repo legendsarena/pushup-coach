@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,14 +49,28 @@ h1 {
   font-weight: bold;
 }
 
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 75vh;
+  background: black;
+  overflow: hidden;
+}
+
 video {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  height: auto;
-  max-height: 75vh;
+  height: 100%;
   object-fit: cover;
-  background: black;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .status {
@@ -108,7 +121,6 @@ button {
   border-radius: 12px;
   font-size: 15px;
   font-weight: bold;
-  cursor: pointer;
 }
 
 #start {
@@ -143,9 +155,16 @@ button {
 </header>
 
 <div class="camera-box">
-  <div class="camera-title">LIVE CAMERA</div>
-  <video id="camera" autoplay playsinline muted></video>
-  <div class="status" id="status">Camera is not active</div>
+  <div class="camera-title">LIVE BODY TRACKING</div>
+
+  <div class="video-stage">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="skeleton"></canvas>
+  </div>
+
+  <div class="status" id="status">
+    Camera is not active
+  </div>
 </div>
 
 <div class="stats">
@@ -166,30 +185,85 @@ button {
 </div>
 
 <div class="buttons">
-  <button id="start" onclick="startCamera()">START CAMERA</button>
-  <button id="stop" onclick="stopCamera()">STOP CAMERA</button>
+  <button id="start">START TRACKING</button>
+  <button id="stop">STOP</button>
 </div>
 
 <div class="note">
-  Camera preview prototype. Body tracking and verified push-up counting are not yet implemented.
+  First body-tracking prototype.
   <br><br>
-  Position your phone approximately 1.5–2 metres away, on the floor, in a side view.
-  Make sure your entire body fits in the camera frame.
+  Position your phone side-on, approximately 1.5–2 metres away.
+  Keep your entire body visible.
+  <br><br>
+  Push-up counting is not implemented yet.
 </div>
 
-<script>
-let stream = null;
+<script type="module">
+import {
+  FilesetResolver,
+  PoseLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
 
-async function startCamera() {
-  const video = document.getElementById("camera");
-  const status = document.getElementById("status");
+const video = document.getElementById("camera");
+const canvas = document.getElementById("skeleton");
+const ctx = canvas.getContext("2d");
+const statusText = document.getElementById("status");
+const startButton = document.getElementById("start");
+const stopButton = document.getElementById("stop");
+
+const MODEL_URL =
+"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+
+let stream = null;
+let landmarker = null;
+let running = false;
+let animationId = null;
+let lastVideoTime = -1;
+
+async function loadPoseModel() {
+  statusText.textContent = "Loading body detection model...";
+
+  const vision = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+  );
+
+  const options = {
+    baseOptions: {
+      modelAssetPath: MODEL_URL,
+      delegate: "GPU"
+    },
+    runningMode: "VIDEO",
+    numPoses: 1,
+    minPoseDetectionConfidence: 0.5,
+    minPosePresenceConfidence: 0.5,
+    minTrackingConfidence: 0.5
+  };
 
   try {
-    if (stream) {
-      stopCamera();
-    }
+    return await PoseLandmarker.createFromOptions(
+      vision,
+      options
+    );
+  } catch (gpuError) {
+    statusText.textContent =
+      "GPU unavailable. Trying CPU...";
 
-    status.textContent = "Opening back camera...";
+    options.baseOptions.delegate = "CPU";
+
+    return await PoseLandmarker.createFromOptions(
+      vision,
+      options
+    );
+  }
+}
+
+async function startTracking() {
+  if (running) return;
+
+  startButton.disabled = true;
+
+  try {
+    statusText.textContent = "Opening back camera...";
 
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
@@ -203,22 +277,164 @@ async function startCamera() {
     video.srcObject = stream;
     await video.play();
 
-    status.textContent = "Camera active — position your full body in view.";
+    if (!landmarker) {
+      landmarker = await loadPoseModel();
+    }
+
+    running = true;
+    lastVideoTime = -1;
+
+    statusText.textContent =
+      "Looking for your body...";
+
+    renderLoop();
 
   } catch (error) {
-    status.textContent = "Camera error: " + error.message;
+    statusText.textContent =
+      "Error: " + error.message;
+
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+
+    video.srcObject = null;
+  } finally {
+    startButton.disabled = false;
   }
 }
 
-function stopCamera() {
+function drawPose(landmarks) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+
+  if (
+    canvas.width !== Math.round(width * dpr) ||
+    canvas.height !== Math.round(height * dpr)
+  ) {
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  if (!landmarks || !video.videoWidth) return;
+
+  // Match the coordinates to the cropped camera preview.
+  const scale = Math.max(
+    width / video.videoWidth,
+    height / video.videoHeight
+  );
+
+  const offsetX =
+    (width - video.videoWidth * scale) / 2;
+
+  const offsetY =
+    (height - video.videoHeight * scale) / 2;
+
+  function point(index) {
+    const p = landmarks[index];
+
+    return {
+      x: p.x * video.videoWidth * scale + offsetX,
+      y: p.y * video.videoHeight * scale + offsetY,
+      visible: (p.visibility ?? 1) > 0.45
+    };
+  }
+
+  // Draw body connections.
+  ctx.strokeStyle = "#55e69a";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+
+  for (const connection of PoseLandmarker.POSE_CONNECTIONS) {
+    const a = point(connection.start);
+    const b = point(connection.end);
+
+    if (!a.visible || !b.visible) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+
+  // Draw body landmarks.
+  for (let i = 0; i < landmarks.length; i++) {
+    const p = point(i);
+
+    if (!p.visible) continue;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+  }
+}
+
+function renderLoop() {
+  if (!running) return;
+
+  if (
+    video.readyState >= 2 &&
+    video.currentTime !== lastVideoTime
+  ) {
+    lastVideoTime = video.currentTime;
+
+    try {
+      const result = landmarker.detectForVideo(
+        video,
+        performance.now()
+      );
+
+      if (
+        result.landmarks &&
+        result.landmarks.length > 0
+      ) {
+        drawPose(result.landmarks[0]);
+
+        statusText.textContent =
+          "Body detected! Tracking active.";
+      } else {
+        drawPose(null);
+
+        statusText.textContent =
+          "No body detected. Move fully into view.";
+      }
+
+    } catch (error) {
+      statusText.textContent =
+        "Tracking error: " + error.message;
+    }
+  }
+
+  animationId = requestAnimationFrame(renderLoop);
+}
+
+function stopTracking() {
+  running = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
     stream = null;
   }
 
-  document.getElementById("camera").srcObject = null;
-  document.getElementById("status").textContent = "Camera is stopped.";
+  video.srcObject = null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  statusText.textContent = "Tracking stopped.";
 }
+
+startButton.addEventListener("click", startTracking);
+stopButton.addEventListener("click", stopTracking);
 </script>
 
 </body>
