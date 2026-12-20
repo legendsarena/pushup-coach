@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -152,6 +151,28 @@ select {
 .instructions { color: #b5c9bd; }
 
 button:disabled { opacity: .5; }
+
+@media (orientation: landscape) {
+  body { padding: 8px; }
+
+  header { margin: 4px 0 8px; }
+
+  h1 { font-size: 22px; }
+
+  .video-stage {
+    aspect-ratio: 16 / 9;
+    max-height: 68vh;
+  }
+
+  .camera-title { padding: 8px 12px; }
+
+  .status { min-height: 36px; padding: 8px; }
+
+  .controls, .stats, .voice-box, .instructions {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+}
 </style>
 </head>
 
@@ -191,17 +212,29 @@ button:disabled { opacity: .5; }
 <div class="stats">
   <div class="stat">
     <div class="number" id="bodyStatus">--</div>
-    <div class="label">FULL BODY VISIBILITY</div>
+    <div class="label">BODY VISIBILITY</div>
   </div>
+
   <div class="stat">
     <div class="number" id="repStatus">PAUSED</div>
     <div class="label">REP COUNTING</div>
+  </div>
+
+  <div class="stat">
+    <div class="number" id="acceptedCount">0</div>
+    <div class="label">VALID REPS</div>
+  </div>
+
+  <div class="stat">
+    <div class="number" id="rejectedCount">0</div>
+    <div class="label">REJECTED REPS</div>
   </div>
 </div>
 
 <div class="voice-box">
   <strong>VOICE COACH</strong>
   <p id="instruction">Start the camera to begin positioning.</p>
+
   <button id="voiceToggle" style="background:#30483a;color:white">
     VOICE: ON
   </button>
@@ -216,7 +249,8 @@ button:disabled { opacity: .5; }
     <li>Keep your head, hands, hips, knees and feet visible.</li>
     <li>Move the phone farther away if your body doesn't fit.</li>
   </ol>
-  <p>PushUpCoach will not count repetitions during this camera-testing stage.</p>
+
+  <p>Rep counting uses an initial experimental form standard. Test it carefully before relying on the results.</p>
 </div>
 
 <script type="module">
@@ -232,6 +266,9 @@ const ctx = canvas.getContext("2d");
 const statusText = document.getElementById("status");
 const instruction = document.getElementById("instruction");
 const bodyStatus = document.getElementById("bodyStatus");
+const repStatus = document.getElementById("repStatus");
+const acceptedCount = document.getElementById("acceptedCount");
+const rejectedCount = document.getElementById("rejectedCount");
 
 const startButton = document.getElementById("start");
 const stopButton = document.getElementById("stop");
@@ -244,9 +281,26 @@ let landmarker = null;
 let running = false;
 let animationId = null;
 let lastVideoTime = -1;
+
 let voiceEnabled = true;
 let lastSpoken = "";
 let lastSpokenAt = 0;
+
+let validReps = 0;
+let rejectedReps = 0;
+
+let attemptActive = false;
+let bottomReached = false;
+let attemptInvalidReason = "";
+let lastAngle = null;
+let smoothedAngle = null;
+let lastRepAt = 0;
+let trackingLost = false;
+
+const TOP_ANGLE = 155;
+const BOTTOM_ANGLE = 95;
+const START_ANGLE = 140;
+const REP_COOLDOWN = 700;
 
 function speak(message) {
   instruction.textContent = message;
@@ -307,48 +361,129 @@ async function loadModel() {
 }
 
 function getVisibility(p) {
-  return Math.min(p.visibility ?? 0, p.presence ?? 1);
+  if (!p) return 0;
+  return p.visibility ?? p.presence ?? 0;
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function angleAt(a, b, c) {
+  const ab = {
+    x: a.x - b.x,
+    y: a.y - b.y
+  };
+
+  const cb = {
+    x: c.x - b.x,
+    y: c.y - b.y
+  };
+
+  const dot = ab.x * cb.x + ab.y * cb.y;
+  const magAB = Math.hypot(ab.x, ab.y);
+  const magCB = Math.hypot(cb.x, cb.y);
+
+  if (!magAB || !magCB) return null;
+
+  const cosine = Math.max(-1, Math.min(1, dot / (magAB * magCB)));
+
+  return Math.acos(cosine) * 180 / Math.PI;
+}
+
+function hipAlignment(shoulder, hip, ankle) {
+  const bodyLength = distance(shoulder, ankle);
+
+  if (bodyLength < 0.01) return false;
+
+  const cross = Math.abs(
+    (hip.x - shoulder.x) * (ankle.y - shoulder.y) -
+    (hip.y - shoulder.y) * (ankle.x - shoulder.x)
+  );
+
+  const deviation = cross / bodyLength;
+
+  return deviation <= bodyLength * 0.16;
+}
+
+function chooseSide(points) {
+  const left = [11, 13, 15, 23, 25, 27];
+  const right = [12, 14, 16, 24, 26, 28];
+
+  const score = side =>
+    side.reduce((sum, index) => sum + getVisibility(points[index]), 0);
+
+  return score(left) >= score(right)
+    ? { indexes: left, name: "left" }
+    : { indexes: right, name: "right" };
 }
 
 function validateBody(points) {
-  // Side-view push-up landmarks:
-  // shoulder, elbow, wrist, hip, knee and ankle.
-  const required = [11, 13, 15, 23, 25, 27];
+  const side = chooseSide(points);
+  const indexes = side.indexes;
 
-  const missing = required.filter(
+  const missing = indexes.filter(
     index => getVisibility(points[index]) < 0.55
   );
 
   if (missing.length) {
-    if (missing.some(i => i === 27)) {
-      return { valid: false, message: "Show your feet. Move your phone back." };
+    if (missing.includes(indexes[5])) {
+      return {
+        valid: false,
+        message: "Show your feet. Move your phone back."
+      };
     }
 
-    if (missing.some(i => i === 15)) {
-      return { valid: false, message: "Your hands are not fully visible." };
+    if (missing.includes(indexes[2])) {
+      return {
+        valid: false,
+        message: "Your hands are not fully visible."
+      };
     }
 
-    if (missing.some(i => i === 11 || i === 23)) {
-      return { valid: false, message: "Move fully into camera view." };
+    if (missing.includes(indexes[0]) ||
+        missing.includes(indexes[3])) {
+      return {
+        valid: false,
+        message: "Move fully into camera view."
+      };
     }
 
-    return { valid: false, message: "Keep your whole body visible." };
+    return {
+      valid: false,
+      message: "Keep your whole body visible."
+    };
   }
 
-  const shoulder = points[11];
-  const hip = points[23];
-  const ankle = points[27];
+  const [shoulderIndex, elbowIndex, wristIndex,
+         hipIndex, kneeIndex, ankleIndex] = indexes;
 
-  const bodyLength = Math.hypot(
-    shoulder.x - ankle.x,
-    shoulder.y - ankle.y
-  );
+  const shoulder = points[shoulderIndex];
+  const elbow = points[elbowIndex];
+  const wrist = points[wristIndex];
+  const hip = points[hipIndex];
+  const ankle = points[ankleIndex];
+
+  const bodyLength = distance(shoulder, ankle);
 
   if (bodyLength < 0.18) {
-    return { valid: false, message: "Move your phone closer." };
+    return {
+      valid: false,
+      message: "Move your phone closer or adjust the camera."
+    };
   }
 
-  return { valid: true, message: "Full body visible. Hold position." };
+  return {
+    valid: true,
+    message: "Body visible. Get into push-up position.",
+    side,
+    shoulder,
+    elbow,
+    wrist,
+    hip,
+    knee: points[kneeIndex],
+    ankle
+  };
 }
 
 function drawPose(points) {
@@ -367,7 +502,6 @@ function drawPose(points) {
 
   if (!points || !video.videoWidth || !video.videoHeight) return;
 
-  // Match object-fit: contain.
   const scale = Math.min(
     width / video.videoWidth,
     height / video.videoHeight
@@ -412,6 +546,125 @@ function drawPose(points) {
   }
 }
 
+function updateCounters() {
+  acceptedCount.textContent = validReps;
+  rejectedCount.textContent = rejectedReps;
+}
+
+function resetAttempt() {
+  attemptActive = false;
+  bottomReached = false;
+  attemptInvalidReason = "";
+}
+
+function rejectAttempt(reason) {
+  rejectedReps++;
+  updateCounters();
+
+  speak("Rep rejected. " + reason);
+
+  resetAttempt();
+}
+
+function processRep(check) {
+  const { shoulder, elbow, wrist, hip, ankle } = check;
+
+  const angle = angleAt(shoulder, elbow, wrist);
+
+  if (angle === null) return;
+
+  if (smoothedAngle === null) {
+    smoothedAngle = angle;
+  } else {
+    smoothedAngle = smoothedAngle * 0.7 + angle * 0.3;
+  }
+
+  const currentAngle = smoothedAngle;
+
+  const aligned = hipAlignment(shoulder, hip, ankle);
+
+  if (!aligned && attemptActive) {
+    attemptInvalidReason = "Keep your hips and body straight.";
+  }
+
+  if (!attemptActive) {
+    if (currentAngle >= TOP_ANGLE && aligned) {
+      repStatus.textContent = "READY";
+      statusText.textContent = "Starting position detected.";
+    }
+
+    if (currentAngle < START_ANGLE && lastAngle !== null &&
+        lastAngle >= START_ANGLE) {
+      if (Date.now() - lastRepAt >= REP_COOLDOWN) {
+        attemptActive = true;
+        bottomReached = false;
+        attemptInvalidReason = aligned
+          ? ""
+          : "Keep your hips and body straight.";
+
+        repStatus.textContent = "LOWERING";
+        statusText.textContent = "Lower your chest towards the floor.";
+        speak("Lower your chest.");
+      }
+    }
+  } else {
+    if (currentAngle <= BOTTOM_ANGLE) {
+      bottomReached = true;
+      repStatus.textContent = "BOTTOM";
+      statusText.textContent = "Good depth. Push back up.";
+    }
+
+    if (currentAngle >= TOP_ANGLE) {
+      if (bottomReached && !attemptInvalidReason) {
+        validReps++;
+        updateCounters();
+
+        speak("Rep " + validReps + " completed.");
+
+        lastRepAt = Date.now();
+        repStatus.textContent = "READY";
+        statusText.textContent = "Rep completed. Get ready for the next one.";
+
+        resetAttempt();
+      } else {
+        const reason = attemptInvalidReason ||
+          "You did not lower far enough.";
+
+        rejectAttempt(reason);
+        lastRepAt = Date.now();
+        repStatus.textContent = "READY";
+      }
+    } else if (attemptInvalidReason) {
+      repStatus.textContent = "FORM FIX";
+      statusText.textContent = attemptInvalidReason;
+    } else if (bottomReached) {
+      repStatus.textContent = "PUSH UP";
+      statusText.textContent = "Push back up to complete the rep.";
+    }
+  }
+
+  lastAngle = currentAngle;
+}
+
+function loseTracking() {
+  drawPose(null);
+
+  bodyStatus.textContent = "NO";
+  repStatus.textContent = "PAUSED";
+  statusText.textContent = "Tracking lost. Move into camera view.";
+
+  if (attemptActive) {
+    resetAttempt();
+    lastAngle = null;
+    smoothedAngle = null;
+  }
+
+  if (!trackingLost) {
+    speak("Tracking lost. Pausing the counter.");
+    trackingLost = true;
+  }
+}
+
 function processFrame() {
   if (!running) return;
 
@@ -433,19 +686,27 @@ function processFrame() {
         const check = validateBody(points);
 
         if (check.valid) {
+          trackingLost = false;
           bodyStatus.textContent = "READY";
-          statusText.textContent = "Full body detected";
-          speak("Full body visible. Hold position.");
+
+          if (!attemptActive) {
+            statusText.textContent = check.message;
+          }
+
+          processRep(check);
         } else {
           bodyStatus.textContent = "FIX";
+          repStatus.textContent = "PAUSED";
           statusText.textContent = check.message;
+
+          if (attemptActive) {
+            attemptInvalidReason = check.message;
+          }
+
           speak(check.message);
         }
       } else {
-        drawPose(null);
-        bodyStatus.textContent = "NO";
-        statusText.textContent = "No body detected";
-        speak("No body detected. Move into camera view.");
+        loseTracking();
       }
     } catch (error) {
       statusText.textContent = "Tracking error: " + error.message;
@@ -481,9 +742,14 @@ async function startCamera() {
 
     running = true;
     lastVideoTime = -1;
-    lastSpoken = "";
+    lastAngle = null;
+    smoothedAngle = null;
+    resetAttempt();
+    trackingLost = false;
 
     statusText.textContent = "Looking for your body...";
+    repStatus.textContent = "WAITING";
+
     processFrame();
 
   } catch (error) {
@@ -511,7 +777,12 @@ function stopCamera() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   bodyStatus.textContent = "--";
+  repStatus.textContent = "PAUSED";
   statusText.textContent = "Camera stopped";
+
+  lastAngle = null;
+  smoothedAngle = null;
+  resetAttempt();
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
@@ -529,6 +800,8 @@ switchButton.addEventListener("click", async () => {
 });
 
 window.addEventListener("pagehide", stopCamera);
+
+updateCounters();
 </script>
 
 </body>
