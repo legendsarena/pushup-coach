@@ -47,11 +47,11 @@ h1 {
   font-size: 18px;
 }
 
+/* The stage adapts to the actual camera feed. */
 .video-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: 75vh;
   background: #000;
   overflow: hidden;
 }
@@ -149,24 +149,15 @@ select {
 }
 
 .voice-box { text-align: center; }
-
 .instructions { color: #b5c9bd; }
-
 button:disabled { opacity: .5; }
 
 @media (orientation: landscape) {
   body { padding: 8px; }
-
   header { margin: 4px 0 8px; }
-
   h1 { font-size: 22px; }
 
-  .video-stage {
-    max-height: 68vh;
-  }
-
   .camera-title { padding: 8px 12px; }
-
   .status { min-height: 36px; padding: 8px; }
 
   .controls, .stats, .voice-box, .instructions {
@@ -192,9 +183,7 @@ button:disabled { opacity: .5; }
     <canvas id="skeleton"></canvas>
   </div>
 
-  <div class="status" id="status">
-    Camera is not active
-  </div>
+  <div class="status" id="status">Camera is not active</div>
 </div>
 
 <div class="controls">
@@ -215,17 +204,14 @@ button:disabled { opacity: .5; }
     <div class="number" id="bodyStatus">--</div>
     <div class="label">BODY VISIBILITY</div>
   </div>
-
   <div class="stat">
     <div class="number" id="repStatus">PAUSED</div>
     <div class="label">REP COUNTING</div>
   </div>
-
   <div class="stat">
     <div class="number" id="acceptedCount">0</div>
     <div class="label">VALID REPS</div>
   </div>
-
   <div class="stat">
     <div class="number" id="rejectedCount">0</div>
     <div class="label">REJECTED REPS</div>
@@ -235,7 +221,6 @@ button:disabled { opacity: .5; }
 <div class="voice-box">
   <strong>VOICE COACH</strong>
   <p id="instruction">Start the camera to begin positioning.</p>
-
   <button id="voiceToggle" style="background:#30483a;color:white">
     VOICE: ON
   </button>
@@ -250,8 +235,7 @@ button:disabled { opacity: .5; }
     <li>Keep your head, hands, hips, knees and feet visible.</li>
     <li>Move the phone farther away if your body doesn't fit.</li>
   </ol>
-
-  <p>Rep counting uses an initial experimental form standard. Test it carefully before relying on the results.</p>
+  <p>Rep counting uses an experimental form standard. Test it carefully.</p>
 </div>
 
 <script type="module">
@@ -290,7 +274,6 @@ let lastSpokenAt = 0;
 
 let validReps = 0;
 let rejectedReps = 0;
-
 let attemptActive = false;
 let bottomReached = false;
 let attemptInvalidReason = "";
@@ -304,33 +287,18 @@ const BOTTOM_ANGLE = 95;
 const START_ANGLE = 140;
 const REP_COOLDOWN = 700;
 
-// Automatically fit the preview to the camera's real dimensions.
-function updateCameraLayout() {
+/* Fit the stage to the actual camera dimensions.
+   This prevents forcing a portrait feed into a landscape box. */
+function fitCameraStage() {
   if (!video.videoWidth || !video.videoHeight) return;
 
   stage.style.aspectRatio =
     video.videoWidth + " / " + video.videoHeight;
+
+  drawPose(null);
 }
 
-window.addEventListener("resize", updateCameraLayout);
-window.addEventListener("orientationchange", () => {
-  setTimeout(updateCameraLayout, 300);
-});
-
-async function waitForCameraDimensions() {
-  if (video.readyState >= 1 && video.videoWidth) {
-    updateCameraLayout();
-    return;
-  }
-
-  await new Promise(resolve => {
-    video.addEventListener("loadedmetadata", resolve, {
-      once: true
-    });
-  });
-
-  updateCameraLayout();
-}
+video.addEventListener("loadedmetadata", fitCameraStage);
 
 function speak(message) {
   instruction.textContent = message;
@@ -338,7 +306,6 @@ function speak(message) {
   if (!voiceEnabled || !("speechSynthesis" in window)) return;
 
   const now = Date.now();
-
   if (message === lastSpoken && now - lastSpokenAt < 5000) return;
 
   lastSpoken = message;
@@ -348,8 +315,6 @@ function speak(message) {
 
   const utterance = new SpeechSynthesisUtterance(message);
   utterance.rate = 0.95;
-  utterance.pitch = 1;
-
   window.speechSynthesis.speak(utterance);
 }
 
@@ -400,15 +365,8 @@ function distance(a, b) {
 }
 
 function angleAt(a, b, c) {
-  const ab = {
-    x: a.x - b.x,
-    y: a.y - b.y
-  };
-
-  const cb = {
-    x: c.x - b.x,
-    y: c.y - b.y
-  };
+  const ab = { x: a.x - b.x, y: a.y - b.y };
+  const cb = { x: c.x - b.x, y: c.y - b.y };
 
   const dot = ab.x * cb.x + ab.y * cb.y;
   const magAB = Math.hypot(ab.x, ab.y);
@@ -417,13 +375,11 @@ function angleAt(a, b, c) {
   if (!magAB || !magCB) return null;
 
   const cosine = Math.max(-1, Math.min(1, dot / (magAB * magCB)));
-
   return Math.acos(cosine) * 180 / Math.PI;
 }
 
 function hipAlignment(shoulder, hip, ankle) {
   const bodyLength = distance(shoulder, ankle);
-
   if (bodyLength < 0.01) return false;
 
   const cross = Math.abs(
@@ -431,9 +387,7 @@ function hipAlignment(shoulder, hip, ankle) {
     (hip.y - shoulder.y) * (ankle.x - shoulder.x)
   );
 
-  const deviation = cross / bodyLength;
-
-  return deviation <= bodyLength * 0.16;
+  return cross / bodyLength <= bodyLength * 0.16;
 }
 
 function chooseSide(points) {
@@ -444,13 +398,12 @@ function chooseSide(points) {
     side.reduce((sum, index) => sum + getVisibility(points[index]), 0);
 
   return score(left) >= score(right)
-    ? { indexes: left, name: "left" }
-    : { indexes: right, name: "right" };
+    ? { indexes: left }
+    : { indexes: right };
 }
 
 function validateBody(points) {
-  const side = chooseSide(points);
-  const indexes = side.indexes;
+  const indexes = chooseSide(points).indexes;
 
   const missing = indexes.filter(
     index => getVisibility(points[index]) < 0.55
@@ -458,45 +411,25 @@ function validateBody(points) {
 
   if (missing.length) {
     if (missing.includes(indexes[5])) {
-      return {
-        valid: false,
-        message: "Show your feet. Move your phone back."
-      };
+      return { valid: false, message: "Show your feet. Move your phone back." };
     }
-
     if (missing.includes(indexes[2])) {
-      return {
-        valid: false,
-        message: "Your hands are not fully visible."
-      };
+      return { valid: false, message: "Your hands are not fully visible." };
     }
-
-    if (missing.includes(indexes[0]) ||
-        missing.includes(indexes[3])) {
-      return {
-        valid: false,
-        message: "Move fully into camera view."
-      };
+    if (missing.includes(indexes[0]) || missing.includes(indexes[3])) {
+      return { valid: false, message: "Move fully into camera view." };
     }
-
-    return {
-      valid: false,
-      message: "Keep your whole body visible."
-    };
+    return { valid: false, message: "Keep your whole body visible." };
   }
 
-  const [shoulderIndex, elbowIndex, wristIndex,
-         hipIndex, kneeIndex, ankleIndex] = indexes;
+  const [s, e, w, h, k, a] = indexes;
+  const shoulder = points[s];
+  const elbow = points[e];
+  const wrist = points[w];
+  const hip = points[h];
+  const ankle = points[a];
 
-  const shoulder = points[shoulderIndex];
-  const elbow = points[elbowIndex];
-  const wrist = points[wristIndex];
-  const hip = points[hipIndex];
-  const ankle = points[ankleIndex];
-
-  const bodyLength = distance(shoulder, ankle);
-
-  if (bodyLength < 0.18) {
+  if (distance(shoulder, ankle) < 0.18) {
     return {
       valid: false,
       message: "Move your phone closer or adjust the camera."
@@ -506,12 +439,10 @@ function validateBody(points) {
   return {
     valid: true,
     message: "Body visible. Get into push-up position.",
-    side,
     shoulder,
     elbow,
     wrist,
     hip,
-    knee: points[kneeIndex],
     ankle
   };
 }
@@ -542,7 +473,6 @@ function drawPose(points) {
 
   function point(index) {
     const p = points[index];
-
     return {
       x: offsetX + p.x * video.videoWidth * scale,
       y: offsetY + p.y * video.videoHeight * scale,
@@ -590,24 +520,19 @@ function resetAttempt() {
 function rejectAttempt(reason) {
   rejectedReps++;
   updateCounters();
-
   speak("Rep rejected. " + reason);
-
   resetAttempt();
 }
 
 function processRep(check) {
   const { shoulder, elbow, wrist, hip, ankle } = check;
-
   const angle = angleAt(shoulder, elbow, wrist);
 
   if (angle === null) return;
 
-  if (smoothedAngle === null) {
-    smoothedAngle = angle;
-  } else {
-    smoothedAngle = smoothedAngle * 0.7 + angle * 0.3;
-  }
+  smoothedAngle = smoothedAngle === null
+    ? angle
+    : smoothedAngle * 0.7 + angle * 0.3;
 
   const currentAngle = smoothedAngle;
   const aligned = hipAlignment(shoulder, hip, ankle);
@@ -647,13 +572,11 @@ function processRep(check) {
       if (bottomReached && !attemptInvalidReason) {
         validReps++;
         updateCounters();
-
         speak("Rep " + validReps + " completed.");
 
         lastRepAt = Date.now();
         repStatus.textContent = "READY";
         statusText.textContent = "Rep completed. Get ready for the next one.";
-
         resetAttempt();
       } else {
         const reason = attemptInvalidReason ||
@@ -677,7 +600,6 @@ function processRep(check) {
 
 function loseTracking() {
   drawPose(null);
-
   bodyStatus.textContent = "NO";
   repStatus.textContent = "PAUSED";
   statusText.textContent = "Tracking lost. Move into camera view.";
@@ -702,14 +624,10 @@ function processFrame() {
     lastVideoTime = video.currentTime;
 
     try {
-      const result = landmarker.detectForVideo(
-        video,
-        performance.now()
-      );
+      const result = landmarker.detectForVideo(video, performance.now());
 
       if (result.landmarks && result.landmarks.length > 0) {
         const points = result.landmarks[0];
-
         drawPose(points);
 
         const check = validateBody(points);
@@ -718,9 +636,7 @@ function processFrame() {
           trackingLost = false;
           bodyStatus.textContent = "READY";
 
-          if (!attemptActive) {
-            statusText.textContent = check.message;
-          }
+          if (!attemptActive) statusText.textContent = check.message;
 
           processRep(check);
         } else {
@@ -728,9 +644,7 @@ function processFrame() {
           repStatus.textContent = "PAUSED";
           statusText.textContent = check.message;
 
-          if (attemptActive) {
-            attemptInvalidReason = check.message;
-          }
+          if (attemptActive) attemptInvalidReason = check.message;
 
           speak(check.message);
         }
@@ -753,23 +667,24 @@ async function startCamera() {
   try {
     statusText.textContent = "Opening camera...";
 
+    const landscape = window.innerWidth > window.innerHeight;
+
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         facingMode: { ideal: cameraChoice.value },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
+        width: { ideal: landscape ? 1280 : 720 },
+        height: { ideal: landscape ? 720 : 1280 },
+        aspectRatio: { ideal: landscape ? 16 / 9 : 9 / 16 }
       }
     });
 
     video.srcObject = stream;
-
-    await waitForCameraDimensions();
     await video.play();
 
-    if (!landmarker) {
-      landmarker = await loadModel();
-    }
+    fitCameraStage();
+
+    if (!landmarker) landmarker = await loadModel();
 
     running = true;
     lastVideoTime = -1;
@@ -831,6 +746,7 @@ switchButton.addEventListener("click", async () => {
 });
 
 window.addEventListener("pagehide", stopCamera);
+window.addEventListener("resize", fitCameraStage);
 
 updateCounters();
 </script>
