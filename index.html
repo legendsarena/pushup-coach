@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PushUpCoach</title>
 
 <style>
@@ -10,7 +10,7 @@
 
 body {
   margin: 0;
-  padding: 18px;
+  padding: 14px;
   background: #071510;
   color: white;
   font-family: Arial, sans-serif;
@@ -18,16 +18,20 @@ body {
 
 header {
   text-align: center;
-  margin-bottom: 20px;
+  margin: 12px 0 20px;
 }
 
-h1 { color: #55e69a; letter-spacing: 2px; }
+h1 {
+  color: #55e69a;
+  letter-spacing: 2px;
+  font-size: 30px;
+}
 
-.subtitle { color: #a9bdb2; font-size: 14px; }
+.subtitle { color: #a9bdb2; }
 
 .camera-box {
   width: 100%;
-  max-width: 650px;
+  max-width: 900px;
   margin: auto;
   background: #14271e;
   border: 2px solid #28583e;
@@ -36,21 +40,22 @@ h1 { color: #55e69a; letter-spacing: 2px; }
 }
 
 .camera-title {
-  padding: 14px;
+  padding: 15px;
   color: #55e69a;
   font-weight: bold;
+  font-size: 18px;
 }
 
 .video-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 65vh;
-  background: black;
+  background: #000;
   overflow: hidden;
 }
 
 video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -65,89 +70,87 @@ canvas {
 }
 
 .status {
+  padding: 15px;
   text-align: center;
-  padding: 14px;
-  color: #55e69a;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  max-width: 650px;
-  margin: 18px auto;
-}
-
-.stat {
-  background: #14271e;
-  border-radius: 14px;
-  padding: 16px;
-  text-align: center;
-}
-
-.number {
-  font-size: 28px;
   color: #55e69a;
   font-weight: bold;
+  min-height: 50px;
 }
 
-.stat-label {
-  font-size: 12px;
-  color: #a9bdb2;
-  margin-top: 6px;
+.controls, .stats, .voice-box, .instructions {
+  max-width: 900px;
+  margin: 15px auto;
 }
 
-.movement {
-  max-width: 650px;
-  margin: 12px auto;
-  background: #14271e;
-  border-radius: 14px;
-  padding: 17px;
-  text-align: center;
-}
-
-.angle {
-  font-size: 32px;
-  font-weight: bold;
-  color: #55e69a;
-}
-
-.buttons {
-  max-width: 650px;
-  margin: 16px auto;
+.controls {
   display: flex;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-button {
-  flex: 1;
-  padding: 15px 8px;
-  border: none;
+button, select {
+  border: 0;
   border-radius: 12px;
+  padding: 15px;
   font-size: 15px;
   font-weight: bold;
 }
+
+button { flex: 1; }
 
 #start {
   background: #55e69a;
   color: #071510;
 }
 
-#stop {
+#stop, #switch {
   background: #30483a;
   color: white;
 }
 
-.note {
-  max-width: 650px;
-  margin: 18px auto;
-  padding: 14px;
+select {
   background: #14271e;
-  border-radius: 12px;
-  color: #a9bdb2;
-  font-size: 13px;
-  line-height: 1.5;
+  color: white;
+  width: 100%;
 }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  padding: 18px 8px;
+  border-radius: 14px;
+  background: #14271e;
+  text-align: center;
+}
+
+.number {
+  color: #55e69a;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.label {
+  color: #a9bdb2;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.voice-box, .instructions {
+  background: #14271e;
+  border-radius: 14px;
+  padding: 17px;
+  line-height: 1.6;
+}
+
+.voice-box { text-align: center; }
+
+.instructions { color: #b5c9bd; }
+
+button:disabled { opacity: .5; }
 </style>
 </head>
 
@@ -155,49 +158,64 @@ button {
 
 <header>
   <h1>PUSHUPCOACH</h1>
-  <div class="subtitle">Train better. Count accurately.</div>
+  <div class="subtitle">Your personal push-up form coach</div>
 </header>
 
 <div class="camera-box">
   <div class="camera-title">LIVE BODY TRACKING</div>
 
-  <div class="video-stage">
+  <div class="video-stage" id="stage">
     <video id="camera" autoplay playsinline muted></video>
     <canvas id="skeleton"></canvas>
   </div>
 
-  <div class="status" id="status">Camera is not active</div>
+  <div class="status" id="status">
+    Camera is not active
+  </div>
+</div>
+
+<div class="controls">
+  <select id="cameraChoice">
+    <option value="environment">Rear camera</option>
+    <option value="user">Front camera</option>
+  </select>
+</div>
+
+<div class="controls">
+  <button id="switch">SWITCH CAMERA</button>
+  <button id="start">START CAMERA</button>
+  <button id="stop">STOP</button>
 </div>
 
 <div class="stats">
   <div class="stat">
-    <div class="number" id="count">0</div>
-    <div class="stat-label">COMPLETED REPS</div>
+    <div class="number" id="bodyStatus">--</div>
+    <div class="label">FULL BODY VISIBILITY</div>
   </div>
-
   <div class="stat">
-    <div class="number" id="rejected">0</div>
-    <div class="stat-label">INCOMPLETE MOVEMENTS</div>
+    <div class="number" id="repStatus">PAUSED</div>
+    <div class="label">REP COUNTING</div>
   </div>
 </div>
 
-<div class="movement">
-  <div class="stat-label">LIVE ELBOW ANGLE</div>
-  <div class="angle" id="angle">--°</div>
-  <div id="movementState">Waiting for body...</div>
+<div class="voice-box">
+  <strong>VOICE COACH</strong>
+  <p id="instruction">Start the camera to begin positioning.</p>
+  <button id="voiceToggle" style="background:#30483a;color:white">
+    VOICE: ON
+  </button>
 </div>
 
-<div class="buttons">
-  <button id="start">START TRACKING</button>
-  <button id="stop">STOP</button>
-</div>
-
-<div class="note">
-  Movement detection prototype. Start in a straight-arm push-up position.
-  Lower yourself and return to the top.
-  A completed cycle is required for a repetition to count.
-  <br><br>
-  This prototype does not yet verify all aspects of push-up form.
+<div class="instructions">
+  <strong>How to position your phone</strong>
+  <ol>
+    <li>Place your phone securely at floor level.</li>
+    <li>Use a side view of your body.</li>
+    <li>Rotate your phone sideways for a wider view.</li>
+    <li>Keep your head, hands, hips, knees and feet visible.</li>
+    <li>Move the phone farther away if your body doesn't fit.</li>
+  </ol>
+  <p>PushUpCoach will not count repetitions during this camera-testing stage.</p>
 </div>
 
 <script type="module">
@@ -211,30 +229,55 @@ const canvas = document.getElementById("skeleton");
 const ctx = canvas.getContext("2d");
 
 const statusText = document.getElementById("status");
-const angleText = document.getElementById("angle");
-const movementText = document.getElementById("movementState");
+const instruction = document.getElementById("instruction");
+const bodyStatus = document.getElementById("bodyStatus");
 
 const startButton = document.getElementById("start");
 const stopButton = document.getElementById("stop");
+const switchButton = document.getElementById("switch");
+const cameraChoice = document.getElementById("cameraChoice");
+const voiceToggle = document.getElementById("voiceToggle");
 
 let stream = null;
 let landmarker = null;
 let running = false;
 let animationId = null;
 let lastVideoTime = -1;
+let voiceEnabled = true;
+let lastSpoken = "";
+let lastSpokenAt = 0;
 
-let reps = 0;
-let incomplete = 0;
+function speak(message) {
+  instruction.textContent = message;
 
-let phase = "WAITING";
-let reachedBottom = false;
-let lastCountTime = 0;
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
 
-const TOP_ANGLE = 155;
-const BOTTOM_ANGLE = 95;
-const COOLDOWN = 800;
+  const now = Date.now();
 
-async function loadPoseModel() {
+  if (message === lastSpoken && now - lastSpokenAt < 5000) return;
+
+  lastSpoken = message;
+  lastSpokenAt = now;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+voiceToggle.addEventListener("click", () => {
+  voiceEnabled = !voiceEnabled;
+  voiceToggle.textContent = voiceEnabled ? "VOICE: ON" : "VOICE: OFF";
+
+  if (!voiceEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+});
+
+async function loadModel() {
   statusText.textContent = "Loading body detection...";
 
   const vision = await FilesetResolver.forVisionTasks(
@@ -249,129 +292,65 @@ async function loadPoseModel() {
     },
     runningMode: "VIDEO",
     numPoses: 1,
-    minPoseDetectionConfidence: 0.5,
-    minPosePresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5
+    minPoseDetectionConfidence: 0.6,
+    minPosePresenceConfidence: 0.6,
+    minTrackingConfidence: 0.6
   };
 
   try {
     return await PoseLandmarker.createFromOptions(vision, options);
   } catch (error) {
     options.baseOptions.delegate = "CPU";
-
     return await PoseLandmarker.createFromOptions(vision, options);
   }
 }
 
-function calculateAngle(a, b, c) {
-  const radians = Math.atan2(c.y - b.y, c.x - b.x) -
-                  Math.atan2(a.y - b.y, a.x - b.x);
-
-  let degrees = Math.abs(radians * 180 / Math.PI);
-
-  if (degrees > 180) degrees = 360 - degrees;
-
-  return degrees;
+function getVisibility(p) {
+  return Math.min(p.visibility ?? 0, p.presence ?? 1);
 }
 
-function getElbowAngle(landmarks) {
-  const sides = [
-    [11, 13, 15],
-    [12, 14, 16]
-  ];
+function validateBody(points) {
+  // Side-view push-up landmarks:
+  // shoulder, elbow, wrist, hip, knee and ankle.
+  const required = [11, 13, 15, 23, 25, 27];
 
-  let best = null;
-  let bestVisibility = 0;
+  const missing = required.filter(
+    index => getVisibility(points[index]) < 0.55
+  );
 
-  for (const side of sides) {
-    const a = landmarks[side[0]];
-    const b = landmarks[side[1]];
-    const c = landmarks[side[2]];
+  if (missing.length) {
+    if (missing.some(i => i === 27)) {
+      return { valid: false, message: "Show your feet. Move your phone back." };
+    }
 
-    const visibility = Math.min(
-      a.visibility ?? 0,
-      b.visibility ?? 0,
-      c.visibility ?? 0
-    );
+    if (missing.some(i => i === 15)) {
+      return { valid: false, message: "Your hands are not fully visible." };
+    }
 
-    if (visibility < 0.5 || visibility <= bestVisibility) continue;
+    if (missing.some(i => i === 11 || i === 23)) {
+      return { valid: false, message: "Move fully into camera view." };
+    }
 
-    bestVisibility = visibility;
-    best = calculateAngle(a, b, c);
+    return { valid: false, message: "Keep your whole body visible." };
   }
 
-  return best;
+  const shoulder = points[11];
+  const hip = points[23];
+  const ankle = points[27];
+
+  const bodyLength = Math.hypot(
+    shoulder.x - ankle.x,
+    shoulder.y - ankle.y
+  );
+
+  if (bodyLength < 0.18) {
+    return { valid: false, message: "Move your phone closer." };
+  }
+
+  return { valid: true, message: "Full body visible. Hold position." };
 }
 
-function updateMovement(angle) {
-  if (angle === null) {
-    movementText.textContent = "Show your shoulder, elbow and wrist";
-    return;
-  }
-
-  angleText.textContent = Math.round(angle) + "°";
-
-  const now = Date.now();
-
-  if (phase === "WAITING") {
-    if (angle >= TOP_ANGLE) {
-      phase = "TOP";
-      movementText.textContent = "Top position detected";
-    } else {
-      movementText.textContent = "Move to straight-arm position";
-    }
-    return;
-  }
-
-  if (phase === "TOP") {
-    if (angle < TOP_ANGLE) {
-      phase = "GOING_DOWN";
-      movementText.textContent = "Lowering detected";
-    }
-    return;
-  }
-
-  if (phase === "GOING_DOWN") {
-    if (angle <= BOTTOM_ANGLE) {
-      phase = "BOTTOM";
-      reachedBottom = true;
-      movementText.textContent = "Bottom position reached";
-    } else if (angle >= TOP_ANGLE) {
-      phase = "TOP";
-      incomplete++;
-      document.getElementById("rejected").textContent = incomplete;
-      movementText.textContent = "Incomplete movement";
-    }
-    return;
-  }
-
-  if (phase === "BOTTOM") {
-    if (angle > BOTTOM_ANGLE && angle < TOP_ANGLE) {
-      phase = "GOING_UP";
-      movementText.textContent = "Pushing up...";
-    }
-    return;
-  }
-
-  if (phase === "GOING_UP") {
-    if (angle >= TOP_ANGLE) {
-      if (reachedBottom && now - lastCountTime > COOLDOWN) {
-        reps++;
-        document.getElementById("count").textContent = reps;
-        lastCountTime = now;
-        movementText.textContent = "REP COMPLETED!";
-      }
-
-      reachedBottom = false;
-      phase = "TOP";
-    } else if (angle <= BOTTOM_ANGLE) {
-      phase = "BOTTOM";
-      movementText.textContent = "Keep pushing up";
-    }
-  }
-}
-
-function drawPose(landmarks) {
+function drawPose(points) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const dpr = window.devicePixelRatio || 1;
@@ -385,9 +364,10 @@ function drawPose(landmarks) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  if (!landmarks || !video.videoWidth) return;
+  if (!points || !video.videoWidth || !video.videoHeight) return;
 
-  const scale = Math.max(
+  // Match object-fit: contain.
+  const scale = Math.min(
     width / video.videoWidth,
     height / video.videoHeight
   );
@@ -396,12 +376,12 @@ function drawPose(landmarks) {
   const offsetY = (height - video.videoHeight * scale) / 2;
 
   function point(index) {
-    const p = landmarks[index];
+    const p = points[index];
 
     return {
-      x: p.x * video.videoWidth * scale + offsetX,
-      y: p.y * video.videoHeight * scale + offsetY,
-      visible: (p.visibility ?? 1) > 0.45
+      x: offsetX + p.x * video.videoWidth * scale,
+      y: offsetY + p.y * video.videoHeight * scale,
+      visible: getVisibility(p) >= 0.45
     };
   }
 
@@ -420,9 +400,8 @@ function drawPose(landmarks) {
     ctx.stroke();
   }
 
-  for (let i = 0; i < landmarks.length; i++) {
+  for (let i = 0; i < points.length; i++) {
     const p = point(i);
-
     if (!p.visible) continue;
 
     ctx.beginPath();
@@ -432,12 +411,11 @@ function drawPose(landmarks) {
   }
 }
 
-function renderLoop() {
+function processFrame() {
   if (!running) return;
 
   if (video.readyState >= 2 &&
       video.currentTime !== lastVideoTime) {
-
     lastVideoTime = video.currentTime;
 
     try {
@@ -447,30 +425,37 @@ function renderLoop() {
       );
 
       if (result.landmarks && result.landmarks.length > 0) {
-        const landmarks = result.landmarks[0];
+        const points = result.landmarks[0];
 
-        drawPose(landmarks);
+        drawPose(points);
 
-        const angle = getElbowAngle(landmarks);
-        updateMovement(angle);
+        const check = validateBody(points);
 
-        statusText.textContent = "Body detected — tracking active";
+        if (check.valid) {
+          bodyStatus.textContent = "READY";
+          statusText.textContent = "Full body detected";
+          speak("Full body visible. Hold position.");
+        } else {
+          bodyStatus.textContent = "FIX";
+          statusText.textContent = check.message;
+          speak(check.message);
+        }
       } else {
         drawPose(null);
-        angleText.textContent = "--°";
-        movementText.textContent = "No body detected";
-        statusText.textContent = "Move fully into camera view";
+        bodyStatus.textContent = "NO";
+        statusText.textContent = "No body detected";
+        speak("No body detected. Move into camera view.");
       }
     } catch (error) {
       statusText.textContent = "Tracking error: " + error.message;
     }
   }
 
-  animationId = requestAnimationFrame(renderLoop);
+  animationId = requestAnimationFrame(processFrame);
 }
 
-async function startTracking() {
-  if (running) return;
+async function startCamera() {
+  if (running) stopCamera();
 
   startButton.disabled = true;
 
@@ -480,7 +465,7 @@ async function startTracking() {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        facingMode: { ideal: "environment" },
+        facingMode: { ideal: cameraChoice.value },
         width: { ideal: 1280 },
         height: { ideal: 720 }
       }
@@ -490,38 +475,25 @@ async function startTracking() {
     await video.play();
 
     if (!landmarker) {
-      landmarker = await loadPoseModel();
+      landmarker = await loadModel();
     }
-
-    reps = 0;
-    incomplete = 0;
-    phase = "WAITING";
-    reachedBottom = false;
-
-    document.getElementById("count").textContent = "0";
-    document.getElementById("rejected").textContent = "0";
 
     running = true;
     lastVideoTime = -1;
+    lastSpoken = "";
 
     statusText.textContent = "Looking for your body...";
-    renderLoop();
+    processFrame();
 
   } catch (error) {
-    statusText.textContent = "Error: " + error.message;
-
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-      stream = null;
-    }
-
-    video.srcObject = null;
+    statusText.textContent = "Camera error: " + error.message;
+    stopCamera();
   } finally {
     startButton.disabled = false;
   }
 }
 
-function stopTracking() {
+function stopCamera() {
   running = false;
 
   if (animationId !== null) {
@@ -537,13 +509,25 @@ function stopTracking() {
   video.srcObject = null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  statusText.textContent = "Tracking stopped";
-  movementText.textContent = "Waiting for body...";
-  angleText.textContent = "--°";
+  bodyStatus.textContent = "--";
+  statusText.textContent = "Camera stopped";
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
 }
 
-startButton.addEventListener("click", startTracking);
-stopButton.addEventListener("click", stopTracking);
+startButton.addEventListener("click", startCamera);
+stopButton.addEventListener("click", stopCamera);
+
+switchButton.addEventListener("click", async () => {
+  cameraChoice.value =
+    cameraChoice.value === "environment" ? "user" : "environment";
+
+  if (running) await startCamera();
+});
+
+window.addEventListener("pagehide", stopCamera);
 </script>
 
 </body>
