@@ -106,6 +106,141 @@ details.card summary{cursor:pointer;font-weight:700;color:var(--accent)}
   header{padding:2px 2px 6px}
   .video-wrap{width:min(100%, calc(80vh * var(--ar, 1.7778)))}
 }
+  
+/* PUSHUPCOACH — LANDSCAPE WORKOUT LAYOUT */
+@media (orientation: landscape) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    overflow: hidden;
+  }
+
+  body {
+    position: relative;
+  }
+
+  .video-wrap {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .video-wrap video,
+  .video-wrap canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  header {
+    position: fixed;
+    z-index: 5;
+    top: 6px;
+    left: 10px;
+    right: 10px;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  header h1,
+  header .chips {
+    pointer-events: auto;
+  }
+
+  .stats {
+    position: fixed;
+    z-index: 5;
+    top: 45px;
+    right: 10px;
+    display: flex;
+    gap: 5px;
+    margin: 0;
+  }
+
+  .stats .stat {
+    min-width: 60px;
+    padding: 5px;
+    background: rgba(6, 19, 13, 0.85);
+  }
+
+  .stats .stat:nth-child(n+4) {
+    display: none;
+  }
+
+  .stats .label {
+    font-size: 9px;
+  }
+
+  .stats .value {
+    font-size: 17px;
+  }
+
+  .controls {
+    position: fixed;
+    z-index: 6;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+  }
+
+  .controls .full {
+    grid-column: auto;
+  }
+
+  .controls button {
+    min-height: 40px;
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+
+  .controls select {
+    display: none;
+  }
+
+  .card {
+    display: none;
+  }
+
+  .error-box {
+    position: fixed;
+    z-index: 8;
+    top: 85px;
+    left: 10px;
+    right: 10px;
+    max-height: 25vh;
+    overflow: auto;
+  }
+
+  .overlay-msg {
+    bottom: 60px;
+    left: 10px;
+    right: 10px;
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  .phase-badge {
+    top: 45px;
+    left: 10px;
+  }
+}
+
 </style>
 </head>
 <body>
