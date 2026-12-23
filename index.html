@@ -16,13 +16,22 @@
 }
 html,body{
   margin:0;
-  min-height:100%;
   width:100%;
+  min-height:100%;
   background:var(--bg);
   color:var(--white);
   font-family:Arial,sans-serif;
 }
 body{overflow-x:hidden}
+button{
+  min-height:42px;
+  border:0;
+  border-radius:9px;
+  padding:8px;
+  font-size:12px;
+  font-weight:800;
+}
+button:disabled{opacity:.45}
 .app{
   width:100%;
   max-width:1100px;
@@ -33,31 +42,30 @@ header{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-  padding:5px 2px 10px;
+  gap:8px;
+  padding:4px 2px 9px;
 }
 h1{margin:0;font-size:23px;font-weight:900}
 h1 span{color:var(--green)}
-.subtitle{color:var(--muted);font-size:11px;margin-top:4px}
+.subtitle{color:var(--muted);font-size:10px;margin-top:3px}
 .status,.camera-label{
   background:rgba(0,0,0,.8);
   border:1px solid #34513b;
   border-radius:20px;
-  padding:8px 10px;
-  font-size:10px;
+  padding:7px 9px;
+  font-size:9px;
   white-space:nowrap;
 }
 .camera-card{
   background:#000;
   border:1px solid #31543b;
-  border-radius:13px;
+  border-radius:12px;
   overflow:hidden;
 }
 .camera-wrap{
   position:relative;
   width:100%;
   aspect-ratio:16/9;
-  max-height:72vh;
   min-height:180px;
   background:#000;
   overflow:hidden;
@@ -73,6 +81,7 @@ h1 span{color:var(--green)}
   background:#000;
 }
 #trackingCanvas{
+  object-fit:contain;
   pointer-events:none;
 }
 .placeholder{
@@ -83,8 +92,8 @@ h1 span{color:var(--green)}
   flex-direction:column;
   justify-content:center;
   align-items:center;
-  gap:10px;
-  padding:20px;
+  gap:9px;
+  padding:18px;
   text-align:center;
   background:#030805;
 }
@@ -98,9 +107,9 @@ h1 span{color:var(--green)}
 .camera-labels{
   position:absolute;
   z-index:3;
-  top:9px;
-  left:9px;
-  right:9px;
+  top:8px;
+  left:8px;
+  right:8px;
   display:flex;
   justify-content:space-between;
   pointer-events:none;
@@ -108,20 +117,11 @@ h1 span{color:var(--green)}
 .controls{
   display:grid;
   grid-template-columns:1.4fr 1fr 1fr;
-  gap:8px;
-  margin-top:9px;
+  gap:7px;
+  margin-top:8px;
 }
-button{
-  min-height:44px;
-  border:0;
-  border-radius:10px;
-  padding:8px;
-  font-size:12px;
-  font-weight:800;
-}
-button:disabled{opacity:.45}
 .start{background:var(--green);color:#041609}
-.stop,.switch,.voice{
+.stop,.switch,.voice,.timer-button{
   background:var(--panel);
   color:var(--white);
   border:1px solid #31543b;
@@ -130,126 +130,258 @@ button:disabled{opacity:.45}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:8px;
+  margin-top:8px;
+  padding:8px 10px;
+  background:var(--panel);
+  border:1px solid #1c3827;
+  border-radius:9px;
+}
+.voice-row span{font-size:11px;font-weight:bold}
+.voice-row small{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  margin-top:3px;
+}
+.voice{min-width:90px;min-height:36px}
+.info{
   margin-top:9px;
-  padding:10px 12px;
+  padding:11px;
   background:var(--panel);
   border:1px solid #1c3827;
   border-radius:10px;
 }
-.voice-row span{font-size:12px;font-weight:bold}
-.voice-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.voice{min-width:100px;min-height:38px}
-.info{
-  margin-top:10px;
-  padding:13px;
-  background:var(--panel);
-  border:1px solid #1c3827;
-  border-radius:12px;
-}
-.info-title{font-size:13px;font-weight:bold;margin-bottom:8px}
-.message{color:var(--green);font-size:14px;font-weight:bold}
-.details{color:var(--muted);font-size:11px;line-height:1.6;margin-top:7px}
+.info-title{font-size:12px;font-weight:bold;margin-bottom:7px}
+.message{color:var(--green);font-size:13px;font-weight:bold}
+.details{color:var(--muted);font-size:10px;line-height:1.5;margin-top:6px}
 .landmarks{
   display:grid;
   grid-template-columns:repeat(2,1fr);
-  gap:8px;
+  gap:6px;
 }
-.landmark{background:#172d20;padding:10px;border-radius:8px}
+.landmark{background:#172d20;padding:8px;border-radius:7px}
 .landmark span{
   display:block;
   color:var(--muted);
-  font-size:10px;
-  margin-bottom:5px;
+  font-size:9px;
+  margin-bottom:4px;
 }
-.landmark strong{font-size:13px}
-@media (orientation:landscape) and (max-height:600px){
-  .app{max-width:none;padding:5px}
-  header{padding:2px 2px 5px}
-  h1{font-size:18px}
-  .subtitle{font-size:9px}
-  .camera-wrap{max-height:67vh;min-height:120px}
-  .controls{margin-top:5px}
-  button{min-height:36px}
-  .voice-row{margin-top:5px;padding:6px 10px}
-  .info{margin-top:5px;padding:8px}
+.landmark strong{font-size:11px}
+  @media (orientation:landscape) and (max-height:600px){
+  html,body{height:100%;overflow:hidden}
+  .app{
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    min-height:0;
+    padding:5px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 205px;
+    grid-template-rows:minmax(0,1fr);
+    gap:7px;
+  }
+  .camera-area{min-width:0;min-height:0}
+  .camera-card{
+    width:100%;
+    height:100%;
+    border-radius:9px;
+  }
+  .camera-wrap{
+    width:100%;
+    height:100%;
+    min-height:0;
+    aspect-ratio:auto!important;
+  }
+  .side-panel{
+    min-width:0;
+    min-height:0;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  header{padding:2px;gap:4px}
+  h1{font-size:17px}
+  .subtitle{font-size:8px}
+  .status{font-size:8px;padding:5px}
+  .controls{
+    grid-template-columns:1fr 1fr;
+    gap:4px;
+    margin:0;
+  }
+  button{min-height:34px;font-size:10px;padding:5px}
+  .start{grid-column:span 2}
+  .voice-row{margin:0;padding:6px}
+  .voice-row span{font-size:9px}
+  .voice-row small{font-size:8px}
+  .voice{min-width:65px;min-height:30px}
+  .info{margin:0;padding:7px}
+  .info-title{font-size:10px;margin-bottom:4px}
+  .message{font-size:11px}
+  .details{font-size:8px;margin-top:3px}
+  .landmarks{display:none}
+  .score-panel{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px;
+  }
+  .score-box{
+    min-width:0;
+    padding:7px 5px;
+    border-radius:8px;
+    background:#172d20;
+    text-align:center;
+  }
+  .score-box.timer{grid-column:span 2}
+  .score-label{
+    display:block;
+    color:var(--muted);
+    font-size:8px;
+    font-weight:bold;
+  }
+  .score-value{
+    display:block;
+    color:var(--white);
+    font-size:23px;
+    font-weight:900;
+    margin-top:3px;
+    font-variant-numeric:tabular-nums;
+  }
+  .score-value.green{color:var(--green)}
+  .timer-button{width:100%;min-height:32px}
+  .camera-label{font-size:8px;padding:5px 7px}
+}
+@media (orientation:portrait){
+  .side-panel{display:contents}
+  .camera-area{width:100%}
+  .score-panel{margin-top:9px}
+  .score-panel{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+  }
+  .score-box{
+    padding:9px 5px;
+    border-radius:8px;
+    background:#172d20;
+    text-align:center;
+  }
+  .score-box.timer{grid-column:span 3}
+  .score-label{
+    display:block;
+    color:var(--muted);
+    font-size:9px;
+    font-weight:bold;
+  }
+  .score-value{
+    display:block;
+    font-size:23px;
+    font-weight:900;
+    margin-top:4px;
+    font-variant-numeric:tabular-nums;
+  }
+  .score-value.green{color:var(--green)}
+  .timer-button{width:100%;margin-top:6px}
 }
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-  <div>
-    <h1>PushUp<span>Coach</span></h1>
-    <div class="subtitle">Full Body Tracking Engine</div>
-  </div>
-  <div class="status" id="modelStatus">MODEL NOT LOADED</div>
-</header>
 
-<section class="camera-card">
-  <div class="camera-wrap" id="cameraWrap">
-    <video id="cameraVideo" autoplay muted playsinline></video>
-    <canvas id="trackingCanvas"></canvas>
-    <div class="placeholder" id="placeholder">
-      <strong>Camera not started</strong>
-      <small>Turn your phone horizontally.<br>
-      Place the phone securely and keep your entire body visible.</small>
+  <main class="camera-area">
+    <section class="camera-card">
+      <div class="camera-wrap" id="cameraWrap">
+        <video id="cameraVideo" autoplay muted playsinline></video>
+        <canvas id="trackingCanvas"></canvas>
+        <div class="placeholder" id="placeholder">
+          <strong>Camera not started</strong>
+          <small>Place your phone horizontally, securely, and far enough away to show your entire body.</small>
+        </div>
+        <div class="camera-labels">
+          <div class="camera-label" id="cameraStatus">CAMERA OFF</div>
+          <div class="camera-label" id="poseStatus">POSE SEARCHING</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side-panel">
+    <header>
+      <div>
+        <h1>PushUp<span>Coach</span></h1>
+        <div class="subtitle">Workout tracking</div>
+      </div>
+      <div class="status" id="modelStatus">MODEL NOT LOADED</div>
+    </header>
+
+    <section class="score-panel">
+      <div class="score-box timer">
+        <span class="score-label">MATCH TIMER</span>
+        <strong class="score-value" id="timerDisplay">01:00</strong>
+        <button class="timer-button" id="timerButton">START TIMER</button>
+      </div>
+      <div class="score-box">
+        <span class="score-label">VALID REPS</span>
+        <strong class="score-value green" id="validReps">0</strong>
+      </div>
+      <div class="score-box">
+        <span class="score-label">REJECTED</span>
+        <strong class="score-value" id="rejectedReps">0</strong>
+      </div>
+      <div class="score-box">
+        <span class="score-label">TOTAL</span>
+        <strong class="score-value" id="totalReps">0</strong>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button class="start" id="startButton">START CAMERA</button>
+      <button class="stop" id="stopButton" disabled>STOP</button>
+      <button class="switch" id="switchButton">SWITCH CAMERA</button>
     </div>
-    <div class="camera-labels">
-      <div class="camera-label" id="cameraStatus">CAMERA OFF</div>
-      <div class="camera-label" id="poseStatus">POSE SEARCHING</div>
+
+    <div class="voice-row">
+      <div>
+        <span>ENGLISH VOICE COACH</span>
+        <small id="voiceStatus">Voice coach enabled</small>
+      </div>
+      <button class="voice" id="voiceButton">VOICE ON</button>
     </div>
-  </div>
-</section>
 
-<div class="controls">
-  <button class="start" id="startButton">START CAMERA</button>
-  <button class="stop" id="stopButton" disabled>STOP</button>
-  <button class="switch" id="switchButton">SWITCH CAMERA</button>
-</div>
+    <section class="info">
+      <div class="info-title">TRACKING STATUS</div>
+      <div class="message" id="message">Ready to start.</div>
+      <div class="details" id="details">Waiting for camera and model.</div>
+    </section>
 
-<div class="voice-row">
-  <div>
-    <span>ENGLISH VOICE COACH</span>
-    <small id="voiceStatus">Voice coach enabled</small>
-  </div>
-  <button class="voice" id="voiceButton">VOICE ON</button>
-</div>
-
-<section class="info">
-  <div class="info-title">TRACKING STATUS</div>
-  <div class="message" id="message">Ready to start.</div>
-  <div class="details" id="details">
-    Waiting for camera and model initialization.
-  </div>
-</section>
-
-<section class="info">
-  <div class="info-title">BODY LANDMARKS</div>
-  <div class="landmarks">
-    <div class="landmark"><span>HEAD</span><strong id="headStatus">Waiting</strong></div>
-    <div class="landmark"><span>SHOULDERS</span><strong id="shoulderStatus">Waiting</strong></div>
-    <div class="landmark"><span>ELBOWS</span><strong id="elbowStatus">Waiting</strong></div>
-    <div class="landmark"><span>HANDS</span><strong id="handStatus">Waiting</strong></div>
-    <div class="landmark"><span>HIPS</span><strong id="hipStatus">Waiting</strong></div>
-    <div class="landmark"><span>KNEES</span><strong id="kneeStatus">Waiting</strong></div>
-    <div class="landmark"><span>FEET</span><strong id="footStatus">Waiting</strong></div>
-    <div class="landmark"><span>FRAME RATE</span><strong id="fpsStatus">--</strong></div>
-  </div>
-</section>
+    <section class="info">
+      <div class="info-title">BODY LANDMARKS</div>
+      <div class="landmarks">
+        <div class="landmark"><span>HEAD</span><strong id="headStatus">Waiting</strong></div>
+        <div class="landmark"><span>SHOULDERS</span><strong id="shoulderStatus">Waiting</strong></div>
+        <div class="landmark"><span>ELBOWS</span><strong id="elbowStatus">Waiting</strong></div>
+        <div class="landmark"><span>HANDS</span><strong id="handStatus">Waiting</strong></div>
+        <div class="landmark"><span>HIPS</span><strong id="hipStatus">Waiting</strong></div>
+        <div class="landmark"><span>KNEES</span><strong id="kneeStatus">Waiting</strong></div>
+        <div class="landmark"><span>FEET</span><strong id="footStatus">Waiting</strong></div>
+        <div class="landmark"><span>FRAME RATE</span><strong id="fpsStatus">--</strong></div>
+      </div>
+    </section>
+  </aside>
 </div>
 
 <script type="module">
-import {
+  import {
   FilesetResolver,
   PoseLandmarker
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 const WASM_PATH =
- "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 
 const MODEL_PATH =
- "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 
 const $ = id => document.getElementById(id);
 const video = $("cameraVideo");
@@ -262,6 +394,7 @@ const startButton = $("startButton");
 const stopButton = $("stopButton");
 const switchButton = $("switchButton");
 const voiceButton = $("voiceButton");
+const timerButton = $("timerButton");
 
 const modelStatus = $("modelStatus");
 const cameraStatus = $("cameraStatus");
@@ -303,7 +436,12 @@ let voiceEnabled = true;
 let lastSpoken = "";
 let lastSpokenAt = 0;
 let bodyWasDetected = false;
-  function setMessage(text){
+
+let timerRemaining = 60;
+let timerInterval = null;
+let timerRunning = false;
+
+function setMessage(text){
   message.textContent = text;
 }
 
@@ -311,12 +449,12 @@ function setDetails(text){
   details.textContent = text;
 }
 
-function speak(text, priority=false){
+function speak(text,priority=false){
   if(!voiceEnabled || !("speechSynthesis" in window)) return;
 
   const now = Date.now();
-  if(text === lastSpoken && now-lastSpokenAt < 5000) return;
-  if(!priority && now-lastSpokenAt < 2200) return;
+  if(text===lastSpoken && now-lastSpokenAt<5000) return;
+  if(!priority && now-lastSpokenAt<2200) return;
 
   window.speechSynthesis.cancel();
 
@@ -334,17 +472,17 @@ function speak(text, priority=false){
 function setVoiceEnabled(enabled){
   voiceEnabled = enabled;
 
-  if(!voiceEnabled && "speechSynthesis" in window){
+  if(!enabled && "speechSynthesis" in window){
     window.speechSynthesis.cancel();
   }
 
-  voiceButton.textContent = voiceEnabled ? "VOICE ON" : "VOICE OFF";
-  voiceStatus.textContent = voiceEnabled
+  voiceButton.textContent = enabled ? "VOICE ON" : "VOICE OFF";
+  voiceStatus.textContent = enabled
     ? "Voice coach enabled"
     : "Voice coach muted";
 }
 
-function setLandmarkStatus(name, found){
+function setLandmarkStatus(name,found){
   const element = landmarkElements[name];
   if(!element) return;
 
@@ -361,7 +499,7 @@ function resetLandmarks(){
 
 function visible(point){
   return point &&
-    (point.visibility ?? 1) >= CONFIG.visibility;
+    (point.visibility ?? 1)>=CONFIG.visibility;
 }
 
 function resizeCanvas(){
@@ -370,8 +508,12 @@ function resizeCanvas(){
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
 
-  cameraWrap.style.aspectRatio =
-    video.videoWidth + " / " + video.videoHeight;
+  if(window.matchMedia("(orientation: landscape) and (max-height: 600px)").matches){
+    cameraWrap.style.aspectRatio = "auto";
+  }else{
+    cameraWrap.style.aspectRatio =
+      video.videoWidth+" / "+video.videoHeight;
+  }
 }
 
 function clearCanvas(){
@@ -405,8 +547,8 @@ async function initializeModel(){
       poseLandmarker = await PoseLandmarker.createFromOptions(
         vision,options
       );
-    }catch(gpuError){
-      console.warn("GPU unavailable. Trying CPU.",gpuError);
+    }catch(error){
+      console.warn("GPU unavailable. Trying CPU.",error);
       options.baseOptions.delegate = "CPU";
       poseLandmarker = await PoseLandmarker.createFromOptions(
         vision,options
@@ -417,7 +559,7 @@ async function initializeModel(){
     return true;
 
   }catch(error){
-    console.error("Model error:",error);
+    console.error(error);
     modelStatus.textContent = "MODEL ERROR";
     poseStatus.textContent = "NOT READY";
     setMessage("Could not load tracking model.");
@@ -454,15 +596,13 @@ async function startCamera(){
     video.srcObject = cameraStream;
     await video.play();
 
-    if(video.videoWidth && video.videoHeight){
-      resizeCanvas();
-    }else{
+    if(!video.videoWidth){
       await new Promise(resolve=>{
         video.addEventListener("loadedmetadata",resolve,{once:true});
       });
-      resizeCanvas();
     }
 
+    resizeCanvas();
     placeholder.classList.add("hidden");
 
     isRunning = true;
@@ -483,7 +623,7 @@ async function startCamera(){
     animationFrame = requestAnimationFrame(detectFrame);
 
   }catch(error){
-    console.error("Camera error:",error);
+    console.error(error);
     setMessage("Camera could not start.");
     setDetails(error.message || "Check camera permission.");
     stopCamera();
@@ -491,7 +631,8 @@ async function startCamera(){
     startButton.disabled = false;
   }
 }
-  const CONNECTIONS = [
+
+const CONNECTIONS = [
   [11,12],[11,13],[13,15],[12,14],[14,16],
   [11,23],[12,24],[23,24],
   [23,25],[25,27],[24,26],[26,28],
@@ -531,15 +672,15 @@ function smoothLandmarks(points){
 }
 
 function updateBodyStatus(points){
-  const groupResults = {};
+  const results = {};
 
   for(const [name,indices] of Object.entries(GROUPS)){
     const found = indices.some(i=>visible(points[i]));
-    groupResults[name] = found;
+    results[name] = found;
     setLandmarkStatus(name,found);
   }
 
-  return Object.values(groupResults).every(Boolean);
+  return Object.values(results).every(Boolean);
 }
 
 function drawSkeleton(points){
@@ -551,16 +692,13 @@ function drawSkeleton(points){
   const lineWidth = Math.max(5,canvas.width*0.007);
   const jointRadius = Math.max(5,canvas.width*0.009);
 
-  // Dark outline makes the green skeleton visible
-  // against both light and dark clothing.
   ctx.strokeStyle = "#001b08";
   ctx.lineWidth = lineWidth+5;
 
-  for(const [aIndex,bIndex] of CONNECTIONS){
-    const a = points[aIndex];
-    const b = points[bIndex];
-
-    if(!visible(a) || !visible(b)) continue;
+  for(const [ai,bi] of CONNECTIONS){
+    const a = points[ai];
+    const b = points[bi];
+    if(!visible(a)||!visible(b)) continue;
 
     ctx.beginPath();
     ctx.moveTo(a.x*canvas.width,a.y*canvas.height);
@@ -568,15 +706,13 @@ function drawSkeleton(points){
     ctx.stroke();
   }
 
-  // Bright neon-green skeleton.
   ctx.strokeStyle = "#00ff35";
   ctx.lineWidth = lineWidth;
 
-  for(const [aIndex,bIndex] of CONNECTIONS){
-    const a = points[aIndex];
-    const b = points[bIndex];
-
-    if(!visible(a) || !visible(b)) continue;
+  for(const [ai,bi] of CONNECTIONS){
+    const a = points[ai];
+    const b = points[bi];
+    if(!visible(a)||!visible(b)) continue;
 
     ctx.beginPath();
     ctx.moveTo(a.x*canvas.width,a.y*canvas.height);
@@ -584,7 +720,6 @@ function drawSkeleton(points){
     ctx.stroke();
   }
 
-  // Dark-edged joint markers.
   for(const point of points){
     if(!visible(point)) continue;
 
@@ -651,7 +786,7 @@ function detectFrame(){
           }
         }else{
           setMessage("Move back. Show your full body.");
-          setDetails("Make sure your head, shoulders, elbows, hands, hips, knees and feet are visible.");
+          setDetails("Check that your head, arms, hips, knees and feet are visible.");
 
           if(bodyWasDetected){
             speak("Your full body is not visible. Please adjust your position.",true);
@@ -679,7 +814,7 @@ function detectFrame(){
       updateFPS();
 
     }catch(error){
-      console.error("Tracking error:",error);
+      console.error(error);
       poseStatus.textContent = "TRACKING ERROR";
       setDetails(error.message || "Tracking failed.");
     }finally{
@@ -724,7 +859,6 @@ function stopCamera(){
 
 async function switchCamera(){
   const wasRunning = isRunning;
-
   stopCamera();
 
   cameraFacing = cameraFacing==="user" ? "environment" : "user";
@@ -733,9 +867,57 @@ async function switchCamera(){
     cameraFacing==="user" ? "front" : "rear"
   )+" camera.");
 
-  if(wasRunning){
-    await startCamera();
+  if(wasRunning) await startCamera();
+}
+
+function updateTimerDisplay(){
+  const minutes = Math.floor(timerRemaining/60);
+  const seconds = timerRemaining%60;
+
+  $("timerDisplay").textContent =
+    String(minutes).padStart(2,"0")+":"+
+    String(seconds).padStart(2,"0");
+}
+
+function stopTimer(){
+  if(timerInterval){
+    clearInterval(timerInterval);
+    timerInterval = null;
   }
+
+  timerRunning = false;
+  timerButton.textContent = timerRemaining===0
+    ? "RESET TIMER"
+    : "START TIMER";
+}
+
+function startTimer(){
+  if(timerRemaining===0){
+    timerRemaining = 60;
+    updateTimerDisplay();
+  }
+
+  if(timerRunning){
+    stopTimer();
+    timerButton.textContent = "RESUME TIMER";
+    return;
+  }
+
+  timerRunning = true;
+  timerButton.textContent = "PAUSE TIMER";
+
+  timerInterval = setInterval(()=>{
+    timerRemaining--;
+    updateTimerDisplay();
+
+    if(timerRemaining<=0){
+      timerRemaining = 0;
+      updateTimerDisplay();
+      stopTimer();
+      speak("Time is up.",true);
+      timerButton.textContent = "RESET TIMER";
+    }
+  },1000);
 }
 
 startButton.addEventListener("click",startCamera);
@@ -744,41 +926,49 @@ switchButton.addEventListener("click",switchCamera);
 
 voiceButton.addEventListener("click",()=>{
   setVoiceEnabled(!voiceEnabled);
+  if(voiceEnabled) speak("English voice coach enabled.",true);
+});
 
-  if(voiceEnabled){
-    speak("English voice coach enabled.",true);
+timerButton.addEventListener("click",()=>{
+  if(timerRemaining===0){
+    timerRemaining = 60;
+    updateTimerDisplay();
+    stopTimer();
+  }else if(timerRunning){
+    stopTimer();
+    timerButton.textContent = "RESUME TIMER";
+  }else{
+    startTimer();
   }
 });
 
-window.addEventListener("resize",()=>{
+function handleResize(){
   if(video.videoWidth && video.videoHeight){
     resizeCanvas();
   }
+}
+
+window.addEventListener("resize",handleResize);
+window.addEventListener("orientationchange",()=>{
+  setTimeout(handleResize,300);
 });
 
 window.addEventListener("pagehide",()=>{
   isRunning = false;
 
-  if(animationFrame){
-    cancelAnimationFrame(animationFrame);
-  }
-
+  if(animationFrame) cancelAnimationFrame(animationFrame);
   if(cameraStream){
     cameraStream.getTracks().forEach(track=>track.stop());
   }
-
-  if(poseLandmarker){
-    poseLandmarker.close();
-  }
-
-  if("speechSynthesis" in window){
-    window.speechSynthesis.cancel();
-  }
+  if(timerInterval) clearInterval(timerInterval);
+  if(poseLandmarker) poseLandmarker.close();
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
 });
 
 stopButton.disabled = true;
 resetLandmarks();
 setVoiceEnabled(true);
+updateTimerDisplay();
 setMessage("Ready to start.");
 setDetails("Place your phone horizontally and keep your full body visible.");
 </script>
