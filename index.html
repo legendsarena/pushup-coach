@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06120b">
 <title>PushUpCoach</title>
+
 <style>
 *{box-sizing:border-box}
 :root{
@@ -76,12 +77,8 @@ h1 span{color:var(--green)}
   width:100%;
   height:100%;
 }
-#cameraVideo,
+#cameraVideo,#trackingCanvas{object-fit:cover}
 #trackingCanvas{
-  object-fit:cover;
-}
-#trackingCanvas{
-  object-fit:contain;
   pointer-events:none;
 }
 .placeholder{
@@ -168,15 +165,41 @@ h1 span{color:var(--green)}
   margin-bottom:4px;
 }
 .landmark strong{font-size:11px}
+.score-panel{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-top:9px;
+}
+.score-box{
+  padding:9px 5px;
+  border-radius:8px;
+  background:#172d20;
+  text-align:center;
+}
+.score-box.timer{grid-column:span 3}
+.score-label{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  font-weight:bold;
+}
+.score-value{
+  display:block;
+  font-size:23px;
+  font-weight:900;
+  margin-top:4px;
+  font-variant-numeric:tabular-nums;
+}
+.score-value.green{color:var(--green)}
+.timer-button{width:100%;margin-top:6px}
 
 @media (orientation:landscape) and (max-height:600px){
-
   html,body{
     width:100%;
     height:100%;
     overflow:hidden;
   }
-
   .app{
     position:relative;
     width:100%;
@@ -187,21 +210,18 @@ h1 span{color:var(--green)}
     margin:0;
     display:block;
   }
-
   .camera-area{
     position:absolute;
     inset:0;
     width:100%;
     height:100%;
   }
-
   .camera-card{
     width:100%;
     height:100%;
     border:0;
     border-radius:0;
   }
-
   .camera-wrap{
     width:100%;
     height:100%;
@@ -209,13 +229,7 @@ h1 span{color:var(--green)}
     aspect-ratio:auto!important;
     border-radius:0;
   }
-
- #cameraVideo,
-#trackingCanvas{
-  object-fit:cover;
-} 
-
-  /* Floating interface */
+  #cameraVideo,#trackingCanvas{object-fit:contain}
   .side-panel{
     position:absolute;
     inset:0;
@@ -224,28 +238,20 @@ h1 span{color:var(--green)}
     overflow:hidden;
     pointer-events:none;
   }
-
-  .side-panel>*{
-    pointer-events:auto;
-  }
-
-  /* App name at top left */
+  .side-panel>*{pointer-events:auto}
   .side-panel>header{
     position:absolute;
     top:7px;
     left:8px;
     padding:6px 9px;
-    background:rgba(0,0,0,.72);
+    background:rgba(0,0,0,.78);
     border:1px solid #31543b;
     border-radius:9px;
     gap:5px;
   }
-
   h1{font-size:15px}
   .subtitle{font-size:8px}
   .status{font-size:8px;padding:5px}
-
-  /* Scoreboard at top right */
   .score-panel{
     position:absolute;
     top:7px;
@@ -255,43 +261,18 @@ h1 span{color:var(--green)}
     gap:5px;
     margin:0;
   }
-
   .score-box{
     min-width:55px;
     padding:6px;
     border-radius:8px;
-    background:rgba(0,0,0,.78);
+    background:rgba(0,0,0,.82);
     border:1px solid #31543b;
     text-align:center;
   }
-
-  .score-box.timer{
-    min-width:85px;
-  }
-
-  .score-label{
-    display:block;
-    color:var(--muted);
-    font-size:8px;
-    font-weight:bold;
-  }
-
-  .score-value{
-    display:block;
-    color:var(--white);
-    font-size:20px;
-    font-weight:900;
-    margin-top:3px;
-    font-variant-numeric:tabular-nums;
-  }
-
-  .score-value.green{color:var(--green)}
-
-  .timer-button{
-    display:none;
-  }
-
-  /* Camera controls at bottom right */
+  .score-box.timer{min-width:85px}
+  .score-label{font-size:8px}
+  .score-value{font-size:20px;margin-top:3px}
+  .timer-button{display:none}
   .controls{
     position:absolute;
     right:8px;
@@ -302,16 +283,8 @@ h1 span{color:var(--green)}
     gap:5px;
     margin:0;
   }
-
-  button{
-    min-height:34px;
-    padding:5px;
-    font-size:10px;
-  }
-
+  button{min-height:34px;padding:5px;font-size:10px}
   .start{grid-column:span 2}
-
-  /* Voice controls at bottom left */
   .voice-row{
     position:absolute;
     left:8px;
@@ -319,84 +292,42 @@ h1 span{color:var(--green)}
     width:185px;
     margin:0;
     padding:6px;
-    background:rgba(0,0,0,.8);
+    background:rgba(0,0,0,.82);
   }
-
   .voice-row span{font-size:9px}
   .voice-row small{font-size:8px}
   .voice{min-width:60px;min-height:30px}
-
-  /* Tracking information */
-  .side-panel>.info:not(:last-child){
+  .side-panel>.info:first-of-type{
     position:absolute;
     left:8px;
     bottom:55px;
     width:220px;
     margin:0;
     padding:7px;
-    background:rgba(0,0,0,.78);
+    background:rgba(0,0,0,.82);
   }
-
   .info-title{font-size:9px;margin-bottom:4px}
   .message{font-size:11px}
   .details{font-size:8px;margin-top:3px}
-
-  .side-panel>.info:last-child{
-    display:none;
-  }
-
+  .side-panel>.info:last-child{display:none}
   .landmarks{display:none}
-
   .camera-labels{
     top:48px;
     left:8px;
     right:auto;
     gap:5px;
   }
-
-  .camera-label{
-    font-size:8px;
-    padding:5px 7px;
-  }
+  .camera-label{font-size:8px;padding:5px 7px}
 }
-
 @media (orientation:portrait){
   .side-panel{display:contents}
   .camera-area{width:100%}
-  .score-panel{margin-top:9px}
-  .score-panel{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:6px;
-  }
-  .score-box{
-    padding:9px 5px;
-    border-radius:8px;
-    background:#172d20;
-    text-align:center;
-  }
-  .score-box.timer{grid-column:span 3}
-  .score-label{
-    display:block;
-    color:var(--muted);
-    font-size:9px;
-    font-weight:bold;
-  }
-  .score-value{
-    display:block;
-    font-size:23px;
-    font-weight:900;
-    margin-top:4px;
-    font-variant-numeric:tabular-nums;
-  }
-  .score-value.green{color:var(--green)}
-  .timer-button{width:100%;margin-top:6px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
-
   <main class="camera-area">
     <section class="camera-card">
       <div class="camera-wrap" id="cameraWrap">
@@ -404,7 +335,7 @@ h1 span{color:var(--green)}
         <canvas id="trackingCanvas"></canvas>
         <div class="placeholder" id="placeholder">
           <strong>Camera not started</strong>
-          <small>Place your phone horizontally, securely, and far enough away to show your entire body.</small>
+          <small>Place your phone horizontally, securely, and far enough away to show your entire body from the side.</small>
         </div>
         <div class="camera-labels">
           <div class="camera-label" id="cameraStatus">CAMERA OFF</div>
@@ -473,6 +404,8 @@ h1 span{color:var(--green)}
         <div class="landmark"><span>HIPS</span><strong id="hipStatus">Waiting</strong></div>
         <div class="landmark"><span>KNEES</span><strong id="kneeStatus">Waiting</strong></div>
         <div class="landmark"><span>FEET</span><strong id="footStatus">Waiting</strong></div>
+        <div class="landmark"><span>ELBOW ANGLE</span><strong id="angleStatus">--</strong></div>
+        <div class="landmark"><span>BODY LINE</span><strong id="alignmentStatus">--</strong></div>
         <div class="landmark"><span>FRAME RATE</span><strong id="fpsStatus">--</strong></div>
       </div>
     </section>
@@ -480,7 +413,7 @@ h1 span{color:var(--green)}
 </div>
 
 <script type="module">
-  import {
+import {
   FilesetResolver,
   PoseLandmarker
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
@@ -492,6 +425,7 @@ const MODEL_PATH =
   "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 
 const $ = id => document.getElementById(id);
+
 const video = $("cameraVideo");
 const canvas = $("trackingCanvas");
 const ctx = canvas.getContext("2d");
@@ -512,6 +446,9 @@ const details = $("details");
 const fpsStatus = $("fpsStatus");
 const voiceStatus = $("voiceStatus");
 
+const angleStatus = $("angleStatus");
+const alignmentStatus = $("alignmentStatus");
+
 const landmarkElements = {
   head:$("headStatus"),
   shoulder:$("shoulderStatus"),
@@ -523,46 +460,110 @@ const landmarkElements = {
 };
 
 const CONFIG = {
-  visibility:0.55,
-  smoothing:0.4,
-  detectionConfidence:0.6,
-  presenceConfidence:0.6,
-  trackingConfidence:0.6
+  visibility:0.60,
+  smoothing:0.35,
+
+  detectionConfidence:0.65,
+  presenceConfidence:0.65,
+  trackingConfidence:0.65,
+
+  topAngle:155,
+  bottomAngle:95,
+  descentAngle:140,
+  minBodyLineAngle:150,
+
+  bottomFramesRequired:3,
+  stableFramesRequired:3
 };
 
 let poseLandmarker = null;
 let cameraStream = null;
 let cameraFacing = "user";
+
 let isRunning = false;
 let isDetecting = false;
 let animationFrame = null;
 let lastVideoTime = -1;
+
 let smoothedLandmarks = null;
 let frameCount = 0;
 let lastFrameTime = 0;
+
 let voiceEnabled = true;
 let lastSpoken = "";
 let lastSpokenAt = 0;
-let bodyWasDetected = false;
 
 let timerRemaining = 60;
 let timerInterval = null;
 let timerRunning = false;
 
-function setMessage(text){
-  message.textContent = text;
+let validCount = 0;
+let rejectedCount = 0;
+
+let phase = "WAITING";
+let bottomFrames = 0;
+let stableFrames = 0;
+let attemptAlignmentGood = true;
+let lockedSide = null;
+let lastAngle = null;
+let lastBodyAngle = null;
+
+const CONNECTIONS = [
+  [0,11],[0,12],
+  [11,12],[11,13],[13,15],
+  [12,14],[14,16],
+  [11,23],[12,24],[23,24],
+  [23,25],[25,27],
+  [24,26],[26,28],
+  [27,29],[29,31],
+  [28,30],[30,32],
+  [27,31],[28,32]
+];
+
+const SIDES = {
+  left:{
+    shoulder:11,
+    elbow:13,
+    wrist:15,
+    hip:23,
+    knee:25,
+    ankle:27
+  },
+  right:{
+    shoulder:12,
+    elbow:14,
+    wrist:16,
+    hip:24,
+    knee:26,
+    ankle:28
+  }
+};
+
+const GROUPS = {
+  head:[0],
+  shoulder:[11,12],
+  elbow:[13,14],
+  hand:[15,16],
+  hip:[23,24],
+  knee:[25,26],
+  foot:[27,28,29,30,31,32]
+};
+
+function setMessage(value){
+  message.textContent = value;
 }
 
-function setDetails(text){
-  details.textContent = text;
+function setDetails(value){
+  details.textContent = value;
 }
 
 function speak(text,priority=false){
   if(!voiceEnabled || !("speechSynthesis" in window)) return;
 
   const now = Date.now();
+
   if(text===lastSpoken && now-lastSpokenAt<5000) return;
-  if(!priority && now-lastSpokenAt<2200) return;
+  if(!priority && now-lastSpokenAt<1800) return;
 
   window.speechSynthesis.cancel();
 
@@ -574,6 +575,7 @@ function speak(text,priority=false){
 
   lastSpoken = text;
   lastSpokenAt = now;
+
   window.speechSynthesis.speak(utterance);
 }
 
@@ -602,12 +604,329 @@ function resetLandmarks(){
   Object.keys(landmarkElements).forEach(name=>{
     setLandmarkStatus(name,false);
   });
+
   fpsStatus.textContent = "--";
+  angleStatus.textContent = "--";
+  alignmentStatus.textContent = "--";
 }
 
 function visible(point){
   return point &&
-    (point.visibility ?? 1)>=CONFIG.visibility;
+    (point.visibility ?? 0)>=CONFIG.visibility;
+}
+
+function averageVisibility(points,indices){
+  let total = 0;
+
+  for(const index of indices){
+    const point = points[index];
+    if(!point) return 0;
+
+    total += point.visibility ?? 0;
+  }
+
+  return total/indices.length;
+}
+
+function chooseSide(points){
+  if(lockedSide){
+    const side = SIDES[lockedSide];
+
+    const required = [
+      side.shoulder,
+      side.elbow,
+      side.wrist,
+      side.hip,
+      side.ankle
+    ];
+
+    if(required.every(index=>visible(points[index]))){
+      return lockedSide;
+    }
+
+    lockedSide = null;
+  }
+
+  const left = SIDES.left;
+  const right = SIDES.right;
+
+  const leftScore = averageVisibility(points,[
+    left.shoulder,left.elbow,left.wrist,left.hip,left.ankle
+  ]);
+
+  const rightScore = averageVisibility(points,[
+    right.shoulder,right.elbow,right.wrist,right.hip,right.ankle
+  ]);
+
+  if(leftScore>=rightScore && leftScore>=CONFIG.visibility){
+    return "left";
+  }
+
+  if(rightScore>=CONFIG.visibility){
+    return "right";
+  }
+
+  return null;
+}
+
+function angleAt(a,b,c){
+  if(!a || !b || !c) return null;
+
+  const abx = a.x-b.x;
+  const aby = a.y-b.y;
+
+  const cbx = c.x-b.x;
+  const cby = c.y-b.y;
+
+  const dot = abx*cbx+aby*cby;
+
+  const magAB = Math.hypot(abx,aby);
+  const magCB = Math.hypot(cbx,cby);
+
+  if(magAB===0 || magCB===0) return null;
+
+  const cosine = Math.max(-1,Math.min(1,dot/(magAB*magCB)));
+
+  return Math.acos(cosine)*180/Math.PI;
+}
+
+function calculateMeasurements(points,sideName){
+  const side = SIDES[sideName];
+
+  const shoulder = points[side.shoulder];
+  const elbow = points[side.elbow];
+  const wrist = points[side.wrist];
+  const hip = points[side.hip];
+  const ankle = points[side.ankle];
+
+  const elbowAngle = angleAt(shoulder,elbow,wrist);
+  const bodyAngle = angleAt(shoulder,hip,ankle);
+
+  return {
+    elbowAngle,
+    bodyAngle
+  };
+}
+
+function smoothLandmarks(points){
+  if(!smoothedLandmarks){
+    smoothedLandmarks = points.map(point=>({...point}));
+    return smoothedLandmarks;
+  }
+
+  smoothedLandmarks = points.map((point,index)=>{
+    const old = smoothedLandmarks[index];
+    const amount = CONFIG.smoothing;
+
+    return {
+      ...point,
+      x:old.x+(point.x-old.x)*amount,
+      y:old.y+(point.y-old.y)*amount,
+      z:old.z+(point.z-old.z)*amount
+    };
+  });
+
+  return smoothedLandmarks;
+}
+
+function updateBodyStatus(points){
+  const results = {};
+
+  for(const [name,indices] of Object.entries(GROUPS)){
+    const found = indices.some(index=>visible(points[index]));
+    results[name] = found;
+    setLandmarkStatus(name,found);
+  }
+
+  return Object.values(results).every(Boolean);
+}
+
+function drawSkeleton(points){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const lineWidth = Math.max(4,canvas.width*0.006);
+  const radius = Math.max(4,canvas.width*0.008);
+
+  for(const [ai,bi] of CONNECTIONS){
+    const a = points[ai];
+    const b = points[bi];
+
+    if(!visible(a)||!visible(b)) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x*canvas.width,a.y*canvas.height);
+    ctx.lineTo(b.x*canvas.width,b.y*canvas.height);
+
+    ctx.strokeStyle = "#001b08";
+    ctx.lineWidth = lineWidth+5;
+    ctx.stroke();
+
+    ctx.strokeStyle = "#00ff35";
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  for(const point of points){
+    if(!visible(point)) continue;
+
+    const x = point.x*canvas.width;
+    const y = point.y*canvas.height;
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+3,0,Math.PI*2);
+    ctx.fillStyle = "#001b08";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.fillStyle = "#00ff35";
+    ctx.fill();
+  }
+}
+
+function updateCounters(){
+  $("validReps").textContent = validCount;
+  $("rejectedReps").textContent = rejectedCount;
+  $("totalReps").textContent = validCount+rejectedCount;
+}
+
+function resetAttempt(){
+  phase = "WAITING";
+  bottomFrames = 0;
+  stableFrames = 0;
+  attemptAlignmentGood = true;
+}
+
+function rejectAttempt(reason){
+  rejectedCount++;
+  updateCounters();
+
+  setMessage("REJECTED REP");
+  setDetails(reason);
+  speak("Rejected. "+reason,true);
+
+  resetAttempt();
+}
+
+function countValidRep(){
+  validCount++;
+  updateCounters();
+
+  setMessage("VALID REP "+validCount);
+  setDetails("Good repetition. Return to the starting position.");
+  speak("Rep "+validCount,true);
+
+  resetAttempt();
+}
+
+function processPushUp(elbowAngle,bodyAngle){
+  if(elbowAngle===null || bodyAngle===null){
+    setMessage("Tracking incomplete.");
+    return;
+  }
+
+  lastAngle = elbowAngle;
+  lastBodyAngle = bodyAngle;
+
+  angleStatus.textContent = Math.round(elbowAngle)+"°";
+  alignmentStatus.textContent = Math.round(bodyAngle)+"°";
+
+  const alignmentGood =
+    bodyAngle>=CONFIG.minBodyLineAngle;
+
+  if(phase==="WAITING"){
+    if(elbowAngle>=CONFIG.topAngle && alignmentGood){
+      stableFrames++;
+
+      if(stableFrames>=CONFIG.stableFramesRequired){
+        phase = "TOP";
+        stableFrames = 0;
+
+        setMessage("Starting position detected.");
+        setDetails("Lower your chest in a controlled movement.");
+        speak("Ready. Lower down.",true);
+      }
+    }else{
+      stableFrames = 0;
+
+      if(!alignmentGood){
+        setMessage("Keep your body straight.");
+      }else{
+        setMessage("Get into the starting position.");
+      }
+    }
+
+    return;
+  }
+
+  if(phase==="TOP"){
+    if(elbowAngle<CONFIG.descentAngle){
+      phase = "DESCENDING";
+      attemptAlignmentGood = alignmentGood;
+      bottomFrames = 0;
+
+      setMessage("Lowering detected.");
+      setDetails("Continue lowering until sufficient depth.");
+      speak("Keep going down.");
+    }
+
+    return;
+  }
+
+  if(phase==="DESCENDING"){
+    if(!alignmentGood){
+      attemptAlignmentGood = false;
+    }
+
+    if(elbowAngle<=CONFIG.bottomAngle){
+      bottomFrames++;
+
+      if(bottomFrames>=CONFIG.bottomFramesRequired){
+        phase = "BOTTOM";
+
+        setMessage("Bottom position reached.");
+        setDetails("Push back up.");
+        speak("Good depth. Push up.",true);
+      }
+    }else{
+      bottomFrames = 0;
+    }
+
+    if(elbowAngle>=CONFIG.topAngle){
+      rejectAttempt("You did not lower far enough.");
+    }
+
+    return;
+  }
+
+  if(phase==="BOTTOM"){
+    if(!alignmentGood){
+      attemptAlignmentGood = false;
+    }
+
+    if(elbowAngle>=CONFIG.topAngle){
+      if(!attemptAlignmentGood){
+        rejectAttempt("Keep your body straight.");
+      }else{
+        countValidRep();
+      }
+    }
+  }
+}
+
+function updateFPS(){
+  frameCount++;
+
+  const now = performance.now();
+
+  if(now-lastFrameTime>=1000){
+    fpsStatus.textContent = frameCount+" FPS";
+    frameCount = 0;
+    lastFrameTime = now;
+  }
 }
 
 function resizeCanvas(){
@@ -615,17 +934,6 @@ function resizeCanvas(){
 
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
-
-  if(window.matchMedia("(orientation: landscape) and (max-height: 600px)").matches){
-    cameraWrap.style.aspectRatio = "auto";
-  }else{
-    cameraWrap.style.aspectRatio =
-      video.videoWidth+" / "+video.videoHeight;
-  }
-}
-
-function clearCanvas(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
 }
 
 async function initializeModel(){
@@ -633,8 +941,9 @@ async function initializeModel(){
 
   modelStatus.textContent = "LOADING MODEL";
   poseStatus.textContent = "LOADING";
+
   setMessage("Loading body tracking model...");
-  setDetails("Please wait. Internet connection is required.");
+  setDetails("Internet connection is required.");
 
   try{
     const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
@@ -657,7 +966,9 @@ async function initializeModel(){
       );
     }catch(error){
       console.warn("GPU unavailable. Trying CPU.",error);
+
       options.baseOptions.delegate = "CPU";
+
       poseLandmarker = await PoseLandmarker.createFromOptions(
         vision,options
       );
@@ -668,10 +979,13 @@ async function initializeModel(){
 
   }catch(error){
     console.error(error);
+
     modelStatus.textContent = "MODEL ERROR";
     poseStatus.textContent = "NOT READY";
+
     setMessage("Could not load tracking model.");
     setDetails(error.message || "Check your internet connection.");
+
     return false;
   }
 }
@@ -680,6 +994,7 @@ async function startCamera(){
   if(isRunning) return;
 
   startButton.disabled = true;
+
   setMessage("Starting camera...");
   cameraStatus.textContent = "CAMERA STARTING";
 
@@ -689,6 +1004,7 @@ async function startCamera(){
     }
 
     const ready = await initializeModel();
+
     if(!ready) return;
 
     cameraStream = await navigator.mediaDevices.getUserMedia({
@@ -711,149 +1027,42 @@ async function startCamera(){
     }
 
     resizeCanvas();
+
     placeholder.classList.add("hidden");
 
     isRunning = true;
+    isDetecting = false;
     lastVideoTime = -1;
+
     smoothedLandmarks = null;
-    bodyWasDetected = false;
+    lockedSide = null;
+    resetAttempt();
+
     frameCount = 0;
     lastFrameTime = performance.now();
 
     cameraStatus.textContent = "CAMERA ON";
     poseStatus.textContent = "SEARCHING";
-    setMessage("Camera running.");
-    setDetails("Keep your entire body visible.");
 
-    speak("Camera started. Position yourself so your full body is visible.",true);
+    setMessage("Camera running.");
+    setDetails("Show your entire body from the side.");
+
+    speak("Camera started. Show your full body from the side.",true);
 
     stopButton.disabled = false;
+
     animationFrame = requestAnimationFrame(detectFrame);
 
   }catch(error){
     console.error(error);
+
     setMessage("Camera could not start.");
     setDetails(error.message || "Check camera permission.");
+
     stopCamera();
+
   }finally{
     startButton.disabled = false;
-  }
-}
-
-const CONNECTIONS = [
-  [11,12],[11,13],[13,15],[12,14],[14,16],
-  [11,23],[12,24],[23,24],
-  [23,25],[25,27],[24,26],[26,28],
-  [27,29],[29,31],[28,30],[30,32],
-  [27,31],[28,32]
-];
-
-const GROUPS = {
-  head:[0],
-  shoulder:[11,12],
-  elbow:[13,14],
-  hand:[15,16],
-  hip:[23,24],
-  knee:[25,26],
-  foot:[27,28,29,30,31,32]
-};
-
-function smoothLandmarks(points){
-  if(!smoothedLandmarks){
-    smoothedLandmarks = points.map(p=>({...p}));
-    return smoothedLandmarks;
-  }
-
-  smoothedLandmarks = points.map((p,i)=>{
-    const old = smoothedLandmarks[i];
-    const amount = CONFIG.smoothing;
-
-    return {
-      ...p,
-      x:old.x+(p.x-old.x)*amount,
-      y:old.y+(p.y-old.y)*amount,
-      z:old.z+(p.z-old.z)*amount
-    };
-  });
-
-  return smoothedLandmarks;
-}
-
-function updateBodyStatus(points){
-  const results = {};
-
-  for(const [name,indices] of Object.entries(GROUPS)){
-    const found = indices.some(i=>visible(points[i]));
-    results[name] = found;
-    setLandmarkStatus(name,found);
-  }
-
-  return Object.values(results).every(Boolean);
-}
-
-function drawSkeleton(points){
-  clearCanvas();
-
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  const lineWidth = Math.max(5,canvas.width*0.007);
-  const jointRadius = Math.max(5,canvas.width*0.009);
-
-  ctx.strokeStyle = "#001b08";
-  ctx.lineWidth = lineWidth+5;
-
-  for(const [ai,bi] of CONNECTIONS){
-    const a = points[ai];
-    const b = points[bi];
-    if(!visible(a)||!visible(b)) continue;
-
-    ctx.beginPath();
-    ctx.moveTo(a.x*canvas.width,a.y*canvas.height);
-    ctx.lineTo(b.x*canvas.width,b.y*canvas.height);
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = "#00ff35";
-  ctx.lineWidth = lineWidth;
-
-  for(const [ai,bi] of CONNECTIONS){
-    const a = points[ai];
-    const b = points[bi];
-    if(!visible(a)||!visible(b)) continue;
-
-    ctx.beginPath();
-    ctx.moveTo(a.x*canvas.width,a.y*canvas.height);
-    ctx.lineTo(b.x*canvas.width,b.y*canvas.height);
-    ctx.stroke();
-  }
-
-  for(const point of points){
-    if(!visible(point)) continue;
-
-    const x = point.x*canvas.width;
-    const y = point.y*canvas.height;
-
-    ctx.beginPath();
-    ctx.arc(x,y,jointRadius+3,0,Math.PI*2);
-    ctx.fillStyle = "#001b08";
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(x,y,jointRadius,0,Math.PI*2);
-    ctx.fillStyle = "#00ff35";
-    ctx.fill();
-  }
-}
-
-function updateFPS(){
-  frameCount++;
-  const now = performance.now();
-
-  if(now-lastFrameTime>=1000){
-    fpsStatus.textContent = frameCount+" FPS";
-    frameCount = 0;
-    lastFrameTime = now;
   }
 }
 
@@ -879,52 +1088,67 @@ function detectFrame(){
         const points = smoothLandmarks(result.landmarks[0]);
 
         drawSkeleton(points);
+
         const fullBody = updateBodyStatus(points);
+        const sideName = chooseSide(points);
 
-        poseStatus.textContent = fullBody
-          ? "FULL BODY DETECTED"
-          : "PARTIAL BODY";
+        if(!fullBody || !sideName){
+          poseStatus.textContent = "PARTIAL BODY";
 
-        if(fullBody){
-          setMessage("Full body detected.");
-          setDetails("Tracking active. Keep your body inside the frame.");
-
-          if(!bodyWasDetected){
-            speak("Full body detected. Get into your starting position.",true);
-          }
-        }else{
           setMessage("Move back. Show your full body.");
-          setDetails("Check that your head, arms, hips, knees and feet are visible.");
+          setDetails("Keep your head, hands, hips, knees and feet visible.");
 
-          if(bodyWasDetected){
-            speak("Your full body is not visible. Please adjust your position.",true);
+          lockedSide = null;
+          resetAttempt();
+
+        }else{
+          lockedSide = sideName;
+
+          poseStatus.textContent = "FULL BODY DETECTED";
+
+          const measurements = calculateMeasurements(
+            points,sideName
+          );
+
+          if(measurements.elbowAngle===null ||
+             measurements.bodyAngle===null){
+            setMessage("Body tracking unclear.");
+            setDetails("Turn to a clearer side view.");
+
+            resetAttempt();
+
+          }else{
+            processPushUp(
+              measurements.elbowAngle,
+              measurements.bodyAngle
+            );
           }
         }
-
-        bodyWasDetected = fullBody;
 
       }else{
-        clearCanvas();
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
         resetLandmarks();
+
         smoothedLandmarks = null;
+        lockedSide = null;
+
+        resetAttempt();
 
         poseStatus.textContent = "SEARCHING";
+
         setMessage("No body detected.");
         setDetails("Move into the camera view.");
-
-        if(bodyWasDetected){
-          speak("Tracking lost. Move back into the camera view.",true);
-        }
-
-        bodyWasDetected = false;
       }
 
       updateFPS();
 
     }catch(error){
       console.error(error);
+
       poseStatus.textContent = "TRACKING ERROR";
       setDetails(error.message || "Tracking failed.");
+
     }finally{
       isDetecting = false;
     }
@@ -949,33 +1173,47 @@ function stopCamera(){
   }
 
   video.srcObject = null;
+
   placeholder.classList.remove("hidden");
-  clearCanvas();
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
   resetLandmarks();
 
   smoothedLandmarks = null;
-  bodyWasDetected = false;
+  lockedSide = null;
+
+  resetAttempt();
 
   startButton.disabled = false;
   stopButton.disabled = true;
 
   cameraStatus.textContent = "CAMERA OFF";
-  poseStatus.textContent = poseLandmarker ? "MODEL READY" : "POSE SEARCHING";
+
+  poseStatus.textContent = poseLandmarker
+    ? "MODEL READY"
+    : "POSE SEARCHING";
+
   setMessage("Camera stopped.");
   setDetails("Press Start Camera when ready.");
 }
 
 async function switchCamera(){
   const wasRunning = isRunning;
+
   stopCamera();
 
-  cameraFacing = cameraFacing==="user" ? "environment" : "user";
+  cameraFacing = cameraFacing==="user"
+    ? "environment"
+    : "user";
 
   setDetails("Selected "+(
     cameraFacing==="user" ? "front" : "rear"
   )+" camera.");
 
-  if(wasRunning) await startCamera();
+  if(wasRunning){
+    await startCamera();
+  }
 }
 
 function updateTimerDisplay(){
@@ -994,6 +1232,7 @@ function stopTimer(){
   }
 
   timerRunning = false;
+
   timerButton.textContent = timerRemaining===0
     ? "RESET TIMER"
     : "START TIMER";
@@ -1021,8 +1260,11 @@ function startTimer(){
     if(timerRemaining<=0){
       timerRemaining = 0;
       updateTimerDisplay();
+
       stopTimer();
+
       speak("Time is up.",true);
+
       timerButton.textContent = "RESET TIMER";
     }
   },1000);
@@ -1034,7 +1276,10 @@ switchButton.addEventListener("click",switchCamera);
 
 voiceButton.addEventListener("click",()=>{
   setVoiceEnabled(!voiceEnabled);
-  if(voiceEnabled) speak("English voice coach enabled.",true);
+
+  if(voiceEnabled){
+    speak("English voice coach enabled.",true);
+  }
 });
 
 timerButton.addEventListener("click",()=>{
@@ -1057,6 +1302,7 @@ function handleResize(){
 }
 
 window.addEventListener("resize",handleResize);
+
 window.addEventListener("orientationchange",()=>{
   setTimeout(handleResize,300);
 });
@@ -1064,21 +1310,38 @@ window.addEventListener("orientationchange",()=>{
 window.addEventListener("pagehide",()=>{
   isRunning = false;
 
-  if(animationFrame) cancelAnimationFrame(animationFrame);
+  if(animationFrame){
+    cancelAnimationFrame(animationFrame);
+  }
+
   if(cameraStream){
     cameraStream.getTracks().forEach(track=>track.stop());
   }
-  if(timerInterval) clearInterval(timerInterval);
-  if(poseLandmarker) poseLandmarker.close();
-  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+  if(timerInterval){
+    clearInterval(timerInterval);
+  }
+
+  if(poseLandmarker){
+    poseLandmarker.close();
+    poseLandmarker = null;
+  }
+
+  if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
 });
 
 stopButton.disabled = true;
+
 resetLandmarks();
 setVoiceEnabled(true);
 updateTimerDisplay();
+updateCounters();
+
 setMessage("Ready to start.");
-setDetails("Place your phone horizontally and keep your full body visible.");
+setDetails("Place your phone horizontally and show your full body from the side.");
+
 </script>
 </body>
 </html>
