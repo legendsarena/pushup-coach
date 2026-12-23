@@ -3,366 +3,329 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06130d">
+<meta name="theme-color" content="#07130e">
 <title>PushUpCoach</title>
+
 <style>
-:root{
-  --bg:#06130d; --panel:#0d2218; --panel2:#12301f; --line:#1f4a31;
-  --accent:#2ee67a; --accent-dim:#1a9c52; --text:#e6f5ec; --muted:#8fb09c;
-  --warn:#f5c542; --bad:#ff5d5d; --good:#2ee67a;
+:root {
+  --bg: #07130e;
+  --green: #40e08a;
+  --red: #ff6262;
+  --yellow: #ffd166;
+  --white: #f4fff8;
+  --muted: #9db5a5;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:15px;line-height:1.4}
-body{padding:10px 10px 40px;max-width:900px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;
-  gap:8px;padding:6px 2px 10px}
-header h1{font-size:20px;margin:0;color:var(--accent);letter-spacing:.3px}
-header h1 span{color:var(--text);font-weight:400}
-.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.chip{font-size:11px;padding:3px 9px;border-radius:999px;
-  border:1px solid var(--line);background:var(--panel);color:var(--muted);
-  white-space:nowrap}
-.chip.ok{color:var(--good);border-color:var(--accent-dim)}
-.chip.warn{color:var(--warn);border-color:#7a6320}
-.chip.bad{color:var(--bad);border-color:#7a2b2b}
 
-.video-wrap{position:relative;margin:0 auto;background:#000;
-  border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  width:min(100%, calc(68vh * var(--ar, 1.7778)));
-  aspect-ratio:var(--ar, 1.7778)}
-@supports (height:1dvh){
-  .video-wrap{width:min(100%, calc(68dvh * var(--ar, 1.7778)))}
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Arial, sans-serif;
 }
-.video-wrap video,.video-wrap canvas{
-  position:absolute;left:0;top:0;width:100%;height:100%;
-  object-fit:fill;background:#000}
-.video-wrap canvas{pointer-events:none;background:transparent}
-.video-wrap.mirror video,.video-wrap.mirror canvas{transform:scaleX(-1)}
-.overlay-msg{position:absolute;left:8px;right:8px;bottom:8px;
-  padding:8px 10px;border-radius:10px;font-size:14px;text-align:center;
-  background:rgba(6,19,13,.82);border:1px solid var(--line);
-  pointer-events:none}
-.overlay-msg.warn{border-color:var(--warn);color:var(--warn)}
-.overlay-msg.bad{border-color:var(--bad);color:var(--bad)}
-.overlay-msg.ok{border-color:var(--accent-dim);color:var(--good)}
-.overlay-msg:empty{display:none}
-.phase-badge{position:absolute;left:8px;top:8px;padding:4px 10px;
-  border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;
-  background:rgba(6,19,13,.82);border:1px solid var(--accent-dim);
-  color:var(--accent);pointer-events:none}
-.placeholder{position:absolute;inset:0;display:flex;align-items:center;
-  justify-content:center;text-align:center;padding:20px;color:var(--muted);
-  font-size:14px}
 
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.controls .full{grid-column:1 / -1}
-button,select,input{font:inherit}
-button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
-  border-radius:12px;padding:12px 10px;font-weight:600;cursor:pointer}
-button:active{transform:scale(.98)}
-button.primary{background:var(--accent);color:#04140b;border-color:var(--accent)}
-button.danger{background:#3a1515;border-color:#7a2b2b;color:#ffb3b3}
-button:disabled{opacity:.45;cursor:not-allowed}
-select{width:100%;background:var(--panel);color:var(--text);
-  border:1px solid var(--line);border-radius:12px;padding:11px 10px}
+body { overflow: hidden; }
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;
-  padding:10px 8px;text-align:center}
-.stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;
-  letter-spacing:.5px}
-.stat .value{font-size:22px;font-weight:800;margin-top:2px}
-.stat.valid .value{color:var(--good)}
-.stat.rejected .value{color:var(--bad)}
-.stat.incomplete .value{color:var(--warn)}
-.stat .value.small{font-size:15px;font-weight:700;padding-top:4px}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
-  padding:12px;margin:10px 0}
-.card h2{font-size:14px;margin:0 0 8px;color:var(--accent)}
-.card ol,.card ul{margin:0;padding-left:20px;color:var(--text)}
-.card li{margin:3px 0}
-.reason-box{border-left:4px solid var(--line);color:var(--muted)}
-.reason-box.bad{border-left-color:var(--bad);color:var(--text)}
-.reason-box.ok{border-left-color:var(--good);color:var(--text)}
-.error-box{background:#2a1010;border:1px solid #7a2b2b;color:#ffc2c2;
-  border-radius:12px;padding:10px 12px;margin:10px 0;white-space:pre-wrap;
-  word-break:break-word}
-.error-box:empty{display:none}
-.note{font-size:12px;color:var(--muted);margin-top:8px}
-
-details.card summary{cursor:pointer;font-weight:700;color:var(--accent)}
-.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.cfg-grid label{display:flex;flex-direction:column;font-size:12px;
-  color:var(--muted);gap:3px}
-.cfg-grid input{background:var(--bg);color:var(--text);
-  border:1px solid var(--line);border-radius:8px;padding:8px}
-.cfg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-
-@media (orientation:landscape) and (max-height:520px){
-  body{padding:6px 6px 30px}
-  header{padding:2px 2px 6px}
-  .video-wrap{width:min(100%, calc(80vh * var(--ar, 1.7778)))}
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  background: #20392b;
+  cursor: pointer;
 }
-  
-/* PUSHUPCOACH — LANDSCAPE WORKOUT LAYOUT */
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--green);
+  color: #06170d;
+}
+
+button.danger { background: #572525; }
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#cameraStage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+#cameraStage video,
+#cameraStage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#cameraStage canvas { pointer-events: none; }
+
+#cameraStage.mirrored video,
+#cameraStage.mirrored canvas {
+  transform: scaleX(-1);
+}
+
+#topBar {
+  position: absolute;
+  z-index: 5;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent);
+  pointer-events: none;
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.brand span { color: var(--green); }
+
+#cameraInfo {
+  font-size: 11px;
+  color: #d6e6dc;
+  text-align: right;
+  line-height: 1.5;
+}
+
+#statusPanel {
+  position: absolute;
+  z-index: 5;
+  top: 65px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 190px;
+}
+
+.statusChip {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(0,0,0,.75);
+  border: 1px solid rgba(255,255,255,.12);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.statusChip.good { color: var(--green); }
+.statusChip.bad { color: var(--red); }
+.statusChip.wait { color: var(--yellow); }
+
+#messagePanel {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(85%, 420px);
+  padding: 17px 20px;
+  text-align: center;
+  border-radius: 16px;
+  background: rgba(0,0,0,.78);
+  border: 1px solid rgba(255,255,255,.15);
+  pointer-events: none;
+}
+
+#messageTitle {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+#messageText {
+  color: #d4e2d8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#bottomPanel {
+  position: absolute;
+  z-index: 7;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0;
+  right: 0;
+  padding: 12px 12px 15px;
+  background: linear-gradient(to top, rgba(0,0,0,.92), transparent);
+}
+
+#controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+#controls button {
+  min-width: 0;
+  padding: 13px 6px;
+  font-size: 13px;
+}
+
+#helpText {
+  text-align: center;
+  font-size: 11px;
+  color: #c1d2c7;
+  margin-top: 10px;
+}
+
+#orientationScreen,
+#loadingScreen {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+  background: #07130e;
+}
+
+#orientationScreen.active { display: flex; }
+
+#orientationScreen .content,
+.loadingContent {
+  max-width: 350px;
+}
+
+#orientationScreen .symbol {
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+#orientationScreen h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+}
+
+#orientationScreen p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#loadingScreen { background: rgba(0,0,0,.9); }
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #284232;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#loadingText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d4e2d8;
+}
+
+@media (orientation: portrait) {
+  #orientationScreen.active { display: flex; }
+}
+
 @media (orientation: landscape) {
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    max-width: none;
-    overflow: hidden;
-  }
-
-  body {
-    position: relative;
-  }
-
-  .video-wrap {
-    position: fixed;
-    z-index: 0;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    margin: 0;
-    aspect-ratio: auto;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .video-wrap video,
-  .video-wrap canvas {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  header {
-    position: fixed;
-    z-index: 5;
-    top: 6px;
-    left: 10px;
-    right: 10px;
-    padding: 0;
-    pointer-events: none;
-  }
-
-  header h1,
-  header .chips {
-    pointer-events: auto;
-  }
-
-  .stats {
-    position: fixed;
-    z-index: 5;
-    top: 45px;
-    right: 10px;
-    display: flex;
-    gap: 5px;
-    margin: 0;
-  }
-
-  .stats .stat {
-    min-width: 60px;
-    padding: 5px;
-    background: rgba(6, 19, 13, 0.85);
-  }
-
-  .stats .stat:nth-child(n+4) {
-    display: none;
-  }
-
-  .stats .label {
-    font-size: 9px;
-  }
-
-  .stats .value {
-    font-size: 17px;
-  }
-
-  .controls {
-    position: fixed;
-    z-index: 6;
-    left: 10px;
-    right: 10px;
-    bottom: 8px;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin: 0;
-  }
-
-  .controls .full {
-    grid-column: auto;
-  }
-
-  .controls button {
-    min-height: 40px;
-    padding: 8px 5px;
-    font-size: 12px;
-  }
-
-  .controls select {
-    display: none;
-  }
-
-  .card {
-    display: none;
-  }
-
-  .error-box {
-    position: fixed;
-    z-index: 8;
-    top: 85px;
-    left: 10px;
-    right: 10px;
-    max-height: 25vh;
-    overflow: auto;
-  }
-
-  .overlay-msg {
-    bottom: 60px;
-    left: 10px;
-    right: 10px;
-    font-size: 12px;
-    padding: 6px;
-  }
-
-  .phase-badge {
-    top: 45px;
-    left: 10px;
-  }
+  #topBar { padding: 8px 14px; }
+  #statusPanel { top: 55px; }
+  #bottomPanel { padding: 8px 12px 10px; }
+  #controls button { padding: 10px 5px; }
+  #helpText { margin-top: 6px; }
 }
-
 </style>
 </head>
+
 <body>
+<div id="app">
 
-<header>
-  <h1>PushUp<span>Coach</span></h1>
-  <div class="chips">
-    <span class="chip" id="chipModel">Model: not loaded</span>
-    <span class="chip" id="chipCamera">Camera: off</span>
+  <div id="cameraStage">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="poseCanvas"></canvas>
   </div>
-</header>
 
-<div class="video-wrap mirror" id="videoWrap">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="overlay"></canvas>
-  <div class="phase-badge" id="phaseBadge">WAITING</div>
-  <div class="placeholder" id="placeholder">
-    Tap "Start camera" to begin.
+  <header id="topBar">
+    <div class="brand">PushUp<span>Coach</span></div>
+    <div id="cameraInfo">Camera: Off<br>Model: Not loaded</div>
+  </header>
+
+  <div id="statusPanel">
+    <div id="modelStatus" class="statusChip wait">Model: Waiting</div>
+    <div id="bodyStatus" class="statusChip wait">Body: Not detected</div>
+    <div id="landmarkStatus" class="statusChip wait">Body sections: 0 / 8</div>
   </div>
-  <div class="overlay-msg" id="overlayMsg"></div>
+
+  <div id="messagePanel">
+    <div id="messageTitle">PushUpCoach</div>
+    <div id="messageText">
+      Position your phone in landscape mode, then start the camera.
+    </div>
+  </div>
+
+  <div id="bottomPanel">
+    <div id="controls">
+      <button id="startButton" class="primary">Start Camera</button>
+      <button id="stopButton" class="danger" disabled>Stop Camera</button>
+      <button id="switchButton" disabled>Switch Camera</button>
+    </div>
+    <div id="helpText">
+      Keep your whole body visible, from head to feet.
+    </div>
+  </div>
+
+  <div id="loadingScreen">
+    <div class="loadingContent">
+      <div class="spinner"></div>
+      <div id="loadingText">Loading pose tracking model...</div>
+    </div>
+  </div>
+
+  <div id="orientationScreen">
+    <div class="content">
+      <div class="symbol">↔</div>
+      <h2>Rotate your phone</h2>
+      <p>
+        PushUpCoach workouts use landscape mode.
+        Turn your phone sideways to continue.
+      </p>
+    </div>
+  </div>
+
 </div>
-
-<div class="controls">
-  <button class="primary full" id="btnStart">Start camera</button>
-  <button class="danger" id="btnStop" disabled>Stop camera</button>
-  <button id="btnSwitch">Switch camera</button>
-  <select id="cameraSelect" class="full" aria-label="Camera">
-    <option value="">Default camera</option>
-  </select>
-  <button id="btnVoice">Voice coach: ON</button>
-  <button id="btnReset">Reset counts</button>
-</div>
-
-<div class="error-box" id="errorBox"></div>
-
-<div class="stats">
-  <div class="stat valid">
-    <div class="label">Valid</div>
-    <div class="value" id="statValid">0</div>
-  </div>
-  <div class="stat rejected">
-    <div class="label">Rejected</div>
-    <div class="value" id="statRejected">0</div>
-  </div>
-  <div class="stat incomplete">
-    <div class="label">Incomplete</div>
-    <div class="value" id="statIncomplete">0</div>
-  </div>
-  <div class="stat">
-    <div class="label">Body</div>
-    <div class="value small" id="statVisibility">--</div>
-  </div>
-  <div class="stat">
-    <div class="label">Phase</div>
-    <div class="value small" id="statPhase">WAITING</div>
-  </div>
-  <div class="stat">
-    <div class="label">Depth</div>
-    <div class="value small" id="statDepth">--</div>
-  </div>
-  <div class="stat">
-    <div class="label">Elbow angle</div>
-    <div class="value small" id="statAngle">--</div>
-  </div>
-  <div class="stat">
-    <div class="label">Tracked side</div>
-    <div class="value small" id="statSide">--</div>
-  </div>
-  <div class="stat">
-    <div class="label">Body line</div>
-    <div class="value small" id="statAlign">--</div>
-  </div>
-</div>
-
-<div class="card reason-box" id="reasonBox">
-  Last result: none yet.
-</div>
-
-<div class="card">
-  <h2>How to set up</h2>
-  <ol>
-    <li>Turn the phone to landscape and prop it still near floor level.</li>
-    <li>Place it to the side of you so it sees you in profile.</li>
-    <li>Make sure head, hands, hips, knees and feet are all in frame.</li>
-    <li>Get into the top plank position and hold still until it says ready.</li>
-  </ol>
-  <div class="note">
-    Form detection is an estimate from a 2D pose model. It can be wrong,
-    especially with poor light, loose clothing or a bad camera angle.
-  </div>
-</div>
-
-<details class="card" id="settingsCard">
-  <summary>Experimental settings</summary>
-  <div class="cfg-grid">
-    <label>Top angle (deg)
-      <input type="number" id="cfgTop" step="1"></label>
-    <label>Start lowering (deg)
-      <input type="number" id="cfgStart" step="1"></label>
-    <label>Bottom angle (deg)
-      <input type="number" id="cfgBottom" step="1"></label>
-    <label>Bottom frames needed
-      <input type="number" id="cfgBottomFrames" step="1" min="1"></label>
-    <label>Bad alignment frames
-      <input type="number" id="cfgBadFrames" step="1" min="1"></label>
-    <label>Min body line (deg)
-      <input type="number" id="cfgAlign" step="1"></label>
-    <label>Movement timeout (ms)
-      <input type="number" id="cfgTimeout" step="100" min="1000"></label>
-    <label>Cooldown (ms)
-      <input type="number" id="cfgCooldown" step="50" min="0"></label>
-    <label>Min landmark visibility
-      <input type="number" id="cfgMinVis" step="0.05" min="0.1" max="0.95">
-    </label>
-    <label>Lost frames limit
-      <input type="number" id="cfgLostFrames" step="1" min="1"></label>
-  </div>
-  <div class="cfg-actions">
-    <button id="btnApplyCfg" class="primary">Apply</button>
-    <button id="btnDefaultCfg">Restore defaults</button>
-  </div>
-</details>
 
 <script type="module">
 import {
@@ -370,1329 +333,602 @@ import {
   FilesetResolver
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-/* ============================================================
-   1. CONFIGURATION
-   ============================================================ */
-const MP_VERSION = "0.10.14";
-const WASM_URL =
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" +
-  MP_VERSION + "/wasm";
-const MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/" +
-  "pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-
-const DEFAULTS = {
-  topAngle: 150,        // elbow angle counted as "arms extended"
-  startAngle: 135,      // below this, a descent has begun
-  bottomAngle: 100,     // at or below this counts as sufficient depth
-  bottomFrames: 3,      // consecutive frames needed at the bottom
-  badAlignFrames: 8,    // consecutive bad-alignment frames to reject
-  alignMinAngle: 150,   // shoulder-hip-ankle angle, lower = sagging/piked
-  movementTimeoutMs: 8000,
-  cooldownMs: 800,
-  minVisibility: 0.5,   // per-landmark visibility threshold
-  lostFramesLimit: 10,  // frames without a body before tracking is "lost"
-  smoothing: 0.35       // EMA factor, higher = more responsive, more noise
-};
-
-/* Official BlazePose landmark indices */
-const LM = {
-  NOSE: 0,
-  L_SHOULDER: 11, R_SHOULDER: 12,
-  L_ELBOW: 13, R_ELBOW: 14,
-  L_WRIST: 15, R_WRIST: 16,
-  L_HIP: 23, R_HIP: 24,
-  L_KNEE: 25, R_KNEE: 26,
-  L_ANKLE: 27, R_ANKLE: 28,
-  L_HEEL: 29, R_HEEL: 30,
-  L_FOOT: 31, R_FOOT: 32
-};
-
-/* Landmark sets used for each body side */
-const SIDES = {
-  left: {
-    shoulder: LM.L_SHOULDER, elbow: LM.L_ELBOW, wrist: LM.L_WRIST,
-    hip: LM.L_HIP, knee: LM.L_KNEE, ankle: LM.L_ANKLE
-  },
-  right: {
-    shoulder: LM.R_SHOULDER, elbow: LM.R_ELBOW, wrist: LM.R_WRIST,
-    hip: LM.R_HIP, knee: LM.R_KNEE, ankle: LM.R_ANKLE
-  }
-};
-
-/* ============================================================
-   2. APPLICATION STATE
-   ============================================================ */
-const S = {
-  landmarker: null,
-  modelState: "idle",      // idle | loading | ready | failed
-  delegate: "",            // GPU | CPU
-  stream: null,
-  facing: "user",          // user (front) | environment (rear)
-  deviceId: "",
-  running: false,
-  rafId: 0,
-  lastVideoTime: -1,
-  videoW: 0,
-  videoH: 0,
-  cfg: { ...DEFAULTS },
-  valid: 0,
-  rejected: 0,
-  incomplete: 0
-};
-
-/* ============================================================
-   3. DOM HELPERS
-   ============================================================ */
-const $ = (id) => {
-  const el = document.getElementById(id);
-  if (!el) console.error("Missing DOM element: #" + id);
-  return el;
-};
+/* =========================================
+   1. ELEMENTS
+========================================= */
 
 const el = {
-  wrap: $("videoWrap"),
-  video: $("video"),
-  canvas: $("overlay"),
-  overlayMsg: $("overlayMsg"),
-  phaseBadge: $("phaseBadge"),
-  placeholder: $("placeholder"),
-  btnStart: $("btnStart"),
-  btnStop: $("btnStop"),
-  btnSwitch: $("btnSwitch"),
-  btnVoice: $("btnVoice"),
-  btnReset: $("btnReset"),
-  cameraSelect: $("cameraSelect"),
-  errorBox: $("errorBox"),
-  chipModel: $("chipModel"),
-  chipCamera: $("chipCamera"),
-  statValid: $("statValid"),
-  statRejected: $("statRejected"),
-  statIncomplete: $("statIncomplete"),
-  statVisibility: $("statVisibility"),
-  statPhase: $("statPhase"),
-  statDepth: $("statDepth"),
-  statAngle: $("statAngle"),
-  statSide: $("statSide"),
-  statAlign: $("statAlign"),
-  reasonBox: $("reasonBox"),
-  btnApplyCfg: $("btnApplyCfg"),
-  btnDefaultCfg: $("btnDefaultCfg"),
-  cfg: {
-    topAngle: $("cfgTop"),
-    startAngle: $("cfgStart"),
-    bottomAngle: $("cfgBottom"),
-    bottomFrames: $("cfgBottomFrames"),
-    badAlignFrames: $("cfgBadFrames"),
-    alignMinAngle: $("cfgAlign"),
-    movementTimeoutMs: $("cfgTimeout"),
-    cooldownMs: $("cfgCooldown"),
-    minVisibility: $("cfgMinVis"),
-    lostFramesLimit: $("cfgLostFrames")
-  }
+  video: document.getElementById("video"),
+  canvas: document.getElementById("poseCanvas"),
+  stage: document.getElementById("cameraStage"),
+
+  start: document.getElementById("startButton"),
+  stop: document.getElementById("stopButton"),
+  switch: document.getElementById("switchButton"),
+
+  cameraInfo: document.getElementById("cameraInfo"),
+  modelStatus: document.getElementById("modelStatus"),
+  bodyStatus: document.getElementById("bodyStatus"),
+  landmarkStatus: document.getElementById("landmarkStatus"),
+
+  messagePanel: document.getElementById("messagePanel"),
+  messageTitle: document.getElementById("messageTitle"),
+  messageText: document.getElementById("messageText"),
+
+  loadingScreen: document.getElementById("loadingScreen"),
+  loadingText: document.getElementById("loadingText"),
+  orientationScreen: document.getElementById("orientationScreen")
 };
+
 const ctx = el.canvas.getContext("2d");
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const nowMs = () => performance.now();
+/* =========================================
+   2. APPLICATION STATE
+========================================= */
 
-function setChip(chip, text, kind) {
-  chip.textContent = text;
-  chip.className = "chip" + (kind ? " " + kind : "");
-}
+const state = {
+  cameraStream: null,
+  facingMode: "user",
+  poseLandmarker: null,
 
-function showError(msg) {
-  el.errorBox.textContent = msg;
-  console.error(msg);
-}
+  modelReady: false,
+  cameraReady: false,
+  tracking: false,
+  loading: false,
 
-function clearError() {
-  el.errorBox.textContent = "";
-}
+  animationFrame: null,
+  lastVideoTime: -1,
 
-function setOverlayMsg(msg, kind) {
-  el.overlayMsg.textContent = msg || "";
-  el.overlayMsg.className = "overlay-msg" + (kind ? " " + kind : "");
-}
+  lastVoiceTime: 0,
+  lastBodyFeedback: "",
+  lastBodyFeedbackTime: 0,
 
-function describeError(err) {
-  if (!err) return "Unknown error";
-  const name = err.name ? err.name + ": " : "";
-  return name + (err.message || String(err));
-}
-
-/* Surface unexpected errors instead of failing silently */
-window.addEventListener("error", (e) => {
-  showError("Unexpected error: " + (e.message || "unknown"));
-});
-window.addEventListener("unhandledrejection", (e) => {
-  showError("Unexpected error: " + describeError(e.reason));
-});
-
-/* ============================================================
-   4. VOICE COACH (Speech Synthesis)
-   ============================================================ */
-const voice = {
-  enabled: true,
-  lastByKey: {},
-  lastAny: 0,
-  minGapMs: 1200
+  frameCount: 0,
+  fps: 0,
+  fpsStart: performance.now()
 };
 
-const VOICE_TEXT = {
-  noBody: "I can't see you. Put the phone on the floor, to your side.",
-  partialBody: "Move back so your head, hands and feet are all visible.",
-  ready: "Ready. Start your push-up.",
-  lowering: "Lower down.",
-  depth: "Good depth. Push up.",
-  pushUp: "Push up.",
-  valid: "Good rep.",
-  shallow: "Rejected. Go lower.",
-  alignment: "Rejected. Keep your body straight.",
-  timeout: "Rejected. Too slow.",
-  lost: "Tracking lost. Hold still in view.",
-  recovered: "Tracking back. Get to the top position."
+/* =========================================
+   3. BODY LANDMARK DEFINITIONS
+========================================= */
+
+const BODY_GROUPS = {
+  head: [0],
+  shoulders: [11, 12],
+  elbows: [13, 14],
+  wrists: [15, 16],
+  hips: [23, 24],
+  knees: [25, 26],
+  ankles: [27, 28],
+  feet: [29, 30, 31, 32]
 };
 
-function speak(key, text, opts) {
-  const o = opts || {};
-  if (!voice.enabled || !("speechSynthesis" in window)) return;
-  const t = nowMs();
-  const keyGap = o.keyGapMs !== undefined ? o.keyGapMs : 4000;
-  if (t - (voice.lastByKey[key] || -1e9) < keyGap) return;
-  if (!o.urgent) {
-    if (t - voice.lastAny < voice.minGapMs) return;
-    if (window.speechSynthesis.speaking) return;
+const CONNECTIONS = [
+  [0, 1], [1, 2], [2, 3], [3, 7],
+  [0, 4], [4, 5], [5, 6], [6, 8],
+  [9, 10],
+  [11, 12],
+  [11, 13], [13, 15],
+  [12, 14], [14, 16],
+  [11, 23], [12, 24],
+  [23, 24],
+  [23, 25], [25, 27],
+  [24, 26], [26, 28],
+  [27, 29], [27, 31],
+  [28, 30], [28, 32],
+  [29, 31], [30, 32]
+];
+
+/* =========================================
+   4. USER INTERFACE HELPERS
+========================================= */
+
+function setChip(element, text, type = "wait") {
+  element.textContent = text;
+  element.className = "statusChip " + type;
+}
+
+function showMessage(title, message) {
+  el.messageTitle.textContent = title;
+  el.messageText.textContent = message;
+  el.messagePanel.style.display = "block";
+}
+
+function hideMessage() {
+  el.messagePanel.style.display = "none";
+}
+
+function showLoading(message) {
+  el.loadingText.textContent = message;
+  el.loadingScreen.style.display = "flex";
+}
+
+function hideLoading() {
+  el.loadingScreen.style.display = "none";
+}
+
+function updateCameraInfo() {
+  const width = el.video.videoWidth;
+  const height = el.video.videoHeight;
+
+  if (!state.cameraReady || !width || !height) {
+    el.cameraInfo.innerHTML =
+      "Camera: Off<br>Model: " +
+      (state.modelReady ? "Ready" : "Loading");
+    return;
   }
-  voice.lastByKey[key] = t;
-  voice.lastAny = t;
-  try {
-    if (o.urgent) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.05;
-    u.lang = "en-US";
-    window.speechSynthesis.speak(u);
-  } catch (err) {
-    console.warn("Speech failed:", err);
+
+  el.cameraInfo.textContent =
+    "Camera: " + state.facingMode + " | " +
+    width + " × " + height;
+}
+
+function updateOrientation() {
+  const portrait = window.innerHeight > window.innerWidth;
+
+  if (state.cameraReady && portrait) {
+    el.orientationScreen.classList.add("active");
+  } else {
+    el.orientationScreen.classList.remove("active");
   }
 }
 
-function speakKey(name, opts) {
-  speak(name, VOICE_TEXT[name], opts);
-}
+/* =========================================
+   5. VOICE COACH
+========================================= */
 
-/* Android Chrome needs speech started from a user gesture once */
-function primeVoice() {
+function speak(message, force = false) {
   if (!("speechSynthesis" in window)) return;
-  try {
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    window.speechSynthesis.speak(u);
-  } catch (err) {
-    console.warn("Voice prime failed:", err);
+
+  const now = Date.now();
+
+  if (!force && now - state.lastVoiceTime < 3500) {
+    return;
+  }
+
+  state.lastVoiceTime = now;
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function announceBodyFeedback(key, message) {
+  const now = Date.now();
+
+  const changed = key !== state.lastBodyFeedback;
+  const repeatedLongEnough =
+    now - state.lastBodyFeedbackTime > 6000;
+
+  if (changed || repeatedLongEnough) {
+    state.lastBodyFeedback = key;
+    state.lastBodyFeedbackTime = now;
+    speak(message);
   }
 }
 
-function stopVoice() {
-  if ("speechSynthesis" in window) {
-    try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-  }
-}
+/* =========================================
+   6. LOAD MEDIAPIPE MODEL
+========================================= */
 
-/* ============================================================
-   5. MODEL LOADING (GPU first, CPU fallback)
-   ============================================================ */
-async function loadModel() {
-  if (S.landmarker) return true;
-  if (S.modelState === "loading") return false;
+async function loadPoseModel() {
+  if (state.modelReady) return;
 
-  S.modelState = "loading";
-  setChip(el.chipModel, "Model: loading...", "warn");
-  setOverlayMsg("Loading pose model...", "warn");
+  state.loading = true;
+  showLoading("Loading MediaPipe Full pose model...");
 
-  let fileset;
+  setChip(el.modelStatus, "Model: Loading", "wait");
+
   try {
-    fileset = await FilesetResolver.forVisionTasks(WASM_URL);
-  } catch (err) {
-    S.modelState = "failed";
-    setChip(el.chipModel, "Model: FAILED", "bad");
-    showError(
-      "Could not load the MediaPipe WASM files from the CDN.\n" +
-      "Check your internet connection and try again.\n" +
-      describeError(err)
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
     );
-    return false;
-  }
 
-  const errors = [];
-  for (const delegate of ["GPU", "CPU"]) {
+    const modelUrl =
+      "https://storage.googleapis.com/mediapipe-models/" +
+      "pose_landmarker/pose_landmarker_full/float16/1/" +
+      "pose_landmarker_full.task";
+
+    let landmarker;
+
     try {
-      S.landmarker = await PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: MODEL_URL, delegate: delegate },
-        runningMode: "VIDEO",
-        numPoses: 1,
-        minPoseDetectionConfidence: 0.5,
-        minPosePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5
-      });
-      S.delegate = delegate;
-      S.modelState = "ready";
-      setChip(el.chipModel, "Model: ready (" + delegate + ")", "ok");
-      setOverlayMsg("");
-      return true;
-    } catch (err) {
-      errors.push(delegate + ": " + describeError(err));
-      console.warn("Pose model init failed with " + delegate, err);
-      S.landmarker = null;
-    }
-  }
+      el.loadingText.textContent =
+        "Preparing pose model with GPU acceleration...";
 
-  S.modelState = "failed";
-  setChip(el.chipModel, "Model: FAILED", "bad");
-  showError(
-    "The pose model could not be started on GPU or CPU.\n" +
-    "Tracking is NOT available.\n" + errors.join("\n")
-  );
-  return false;
-}
- /* ============================================================
-   6. TRACKING ANALYSIS CONSTANTS AND STATE
-   ============================================================ */
-const COLORS = {
-  accent: "#2ee67a", dim: "#1a9c52", warn: "#f5c542", bad: "#ff5d5d",
-  white: "#ffffff"
-};
-const SIDE_PARTS = ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"];
-const PART_LABEL = {
-  shoulder: "shoulder", elbow: "elbow", wrist: "hand",
-  hip: "hip", knee: "knee", ankle: "foot"
-};
-const FRAME_MARGIN = 0.01;   // landmark may sit this far outside the frame
-const MAX_TILT_DEG = 45;     // shoulder-to-ankle line must be this flat
-const SIDE_SWITCH_MARGIN = 0.15;
-
-const track = {
-  side: "",          // currently tracked body side
-  ema: { elbow: null, align: null },
-  lostFrames: 0,
-  tracking: false,   // true once reliable frames are flowing
-  wasLost: false     // true after a loss was reported to the engine
-};
-
-function resetSmoothing() {
-  track.ema.elbow = null;
-  track.ema.align = null;
-}
-
-function resetTracking() {
-  track.side = "";
-  track.lostFrames = 0;
-  track.tracking = false;
-  track.wasLost = false;
-  resetSmoothing();
-}
-
-function smooth(key, raw) {
-  const prev = track.ema[key];
-  const k = clamp(S.cfg.smoothing, 0.05, 1);
-  const v = prev === null ? raw : prev + k * (raw - prev);
-  track.ema[key] = v;
-  return v;
-}
-
-/* ============================================================
-   7. GEOMETRY AND LANDMARK RELIABILITY
-   ============================================================ */
-/* Convert a normalized landmark to video pixels so angles are not
-   distorted by a non-square frame. */
-function px(lm) {
-  return { x: lm.x * S.videoW, y: lm.y * S.videoH };
-}
-
-function angleDeg(a, b, c) {
-  const v1x = a.x - b.x, v1y = a.y - b.y;
-  const v2x = c.x - b.x, v2y = c.y - b.y;
-  const m1 = Math.hypot(v1x, v1y);
-  const m2 = Math.hypot(v2x, v2y);
-  if (m1 < 1e-6 || m2 < 1e-6) return NaN;
-  const cos = clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1);
-  return Math.acos(cos) * 180 / Math.PI;
-}
-
-/* Angle of the line a->b away from horizontal, 0..90 */
-function tiltDeg(a, b) {
-  return Math.atan2(Math.abs(b.y - a.y), Math.abs(b.x - a.x)) * 180 / Math.PI;
-}
-
-function landmarkVis(lm) {
-  if (!lm) return 0;
-  return typeof lm.visibility === "number" ? lm.visibility : 0;
-}
-
-function inFrame(lm) {
-  return lm.x >= -FRAME_MARGIN && lm.x <= 1 + FRAME_MARGIN &&
-         lm.y >= -FRAME_MARGIN && lm.y <= 1 + FRAME_MARGIN;
-}
-
-function reportSide(lms, side) {
-  const map = SIDES[side];
-  let sum = 0;
-  const missing = [];
-  const badIdx = new Set();
-  for (const part of SIDE_PARTS) {
-    const idx = map[part];
-    const lm = lms[idx];
-    const vis = landmarkVis(lm);
-    sum += vis;
-    if (!lm || vis < S.cfg.minVisibility || !inFrame(lm)) {
-      missing.push(PART_LABEL[part]);
-      badIdx.add(idx);
-    }
-  }
-  return { side: side, score: sum / SIDE_PARTS.length, missing, badIdx };
-}
-
-/* Pick the more reliable side, with hysteresis so it does not flicker,
-   then compute elbow angle, body-line angle and body tilt. */
-function analyzePose(lms) {
-  const rL = reportSide(lms, "left");
-  const rR = reportSide(lms, "right");
-
-  let side = track.side || (rL.score >= rR.score ? "left" : "right");
-  const cur = side === "left" ? rL : rR;
-  const other = side === "left" ? rR : rL;
-  if ((other.missing.length === 0 && cur.missing.length > 0) ||
-      other.score > cur.score + SIDE_SWITCH_MARGIN) {
-    side = other.side;
-  }
-  const chosen = side === "left" ? rL : rR;
-  const sideChanged = track.side !== "" && track.side !== side;
-  track.side = side;
-  if (sideChanged) resetSmoothing();
-
-  const m = SIDES[side];
-  let elbow = NaN, align = NaN, tilt = NaN;
-  if (chosen.missing.length === 0) {
-    const sh = px(lms[m.shoulder]);
-    const el_ = px(lms[m.elbow]);
-    const wr = px(lms[m.wrist]);
-    const hp = px(lms[m.hip]);
-    const an = px(lms[m.ankle]);
-    elbow = angleDeg(sh, el_, wr);
-    align = angleDeg(sh, hp, an);
-    tilt = tiltDeg(sh, an);
-  }
-
-  let status;
-  if (chosen.missing.length === 0 &&
-      isFinite(elbow) && isFinite(align) && isFinite(tilt)) {
-    status = "full";
-  } else if (chosen.score >= 0.25) {
-    status = "partial";
-  } else {
-    status = "none";
-  }
-
-  return {
-    status, side, sideChanged, missing: chosen.missing,
-    badIdx: chosen.badIdx, score: chosen.score, elbow, align, tilt
-  };
-}
-
-/* ============================================================
-   8. OVERLAY DRAWING
-   ============================================================ */
-function drawSkeleton(lms, a) {
-  const w = el.canvas.width, h = el.canvas.height;
-  const scale = Math.max(1, w / 640);
-  const sideSet = new Set(SIDE_PARTS.map((p) => SIDES[a.side][p]));
-  const full = a.status === "full";
-  const conns = PoseLandmarker.POSE_CONNECTIONS || [];
-
-  ctx.lineCap = "round";
-  for (const c of conns) {
-    const p = lms[c.start], q = lms[c.end];
-    if (!p || !q) continue;
-    if (Math.min(landmarkVis(p), landmarkVis(q)) < 0.3) continue;
-    const tracked = sideSet.has(c.start) && sideSet.has(c.end);
-    ctx.globalAlpha = tracked ? 1 : 0.4;
-    ctx.strokeStyle = tracked ? (full ? COLORS.accent : COLORS.warn)
-                              : COLORS.dim;
-    ctx.lineWidth = (tracked ? 4 : 2) * scale;
-    ctx.beginPath();
-    ctx.moveTo(p.x * w, p.y * h);
-    ctx.lineTo(q.x * w, q.y * h);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  for (let i = 0; i < lms.length; i++) {
-    if (i > 0 && i < 11) continue;       // skip fine face points
-    const p = lms[i];
-    if (!p || landmarkVis(p) < 0.3) continue;
-    const tracked = sideSet.has(i);
-    ctx.fillStyle = a.badIdx.has(i) ? COLORS.bad
-                  : (tracked ? COLORS.white : COLORS.dim);
-    ctx.beginPath();
-    ctx.arc(p.x * w, p.y * h, (tracked ? 6 : 3) * scale, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function clearOverlay() {
-  ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
-}
-
-/* Keep canvas pixel size equal to the real video size, and the
-   wrapper aspect ratio equal to it, so video and skeleton share one
-   coordinate system with no stretching or cropping. */
-function syncCanvasToVideo() {
-  const w = el.video.videoWidth, h = el.video.videoHeight;
-  if (!w || !h) return;
-  S.videoW = w;
-  S.videoH = h;
-  if (el.canvas.width !== w) el.canvas.width = w;
-  if (el.canvas.height !== h) el.canvas.height = h;
-  el.wrap.style.setProperty("--ar", String(w / h));
-  resetSmoothing();
-}
-
-function applyMirror(settings) {
-  let mirror;
-  if (settings && settings.facingMode) {
-    mirror = settings.facingMode === "user";
-  } else if (S.deviceId) {
-    const opt = el.cameraSelect.options[el.cameraSelect.selectedIndex];
-    mirror = !!(opt && /front|user|selfie/i.test(opt.textContent));
-  } else {
-    mirror = S.facing === "user";
-  }
-  el.wrap.classList.toggle("mirror", mirror);
-}
-
-/* ============================================================
-   9. TRACKING UI (engine UI lives in Part 3)
-   ============================================================ */
-const VIS_TEXT = { full: "Full", partial: "Partial", none: "Not seen" };
-const VIS_COLOR = {
-  full: "var(--good)", partial: "var(--warn)", none: "var(--bad)"
-};
-
-function updateTrackingUI(info) {
-  if (!info) {
-    el.statVisibility.textContent = "--";
-    el.statVisibility.style.color = "";
-    el.statSide.textContent = "--";
-    el.statAngle.textContent = "--";
-    el.statAlign.textContent = "--";
-    el.statAlign.style.color = "";
-    return;
-  }
-  el.statVisibility.textContent = VIS_TEXT[info.status] || "--";
-  el.statVisibility.style.color = VIS_COLOR[info.status] || "";
-  el.statSide.textContent = info.side || "--";
-  const hasAngles = info.elbow !== null && info.align !== null;
-  el.statAngle.textContent = hasAngles ? Math.round(info.elbow) + "\u00B0" : "--";
-  if (hasAngles) {
-    el.statAlign.textContent = Math.round(info.align) + "\u00B0";
-    el.statAlign.style.color =
-      info.align >= S.cfg.alignMinAngle ? "var(--good)" : "var(--bad)";
-  } else {
-    el.statAlign.textContent = "--";
-    el.statAlign.style.color = "";
-  }
-}
-
-function orientationHint() {
-  return window.innerHeight > window.innerWidth
-    ? " Tip: turn the phone to landscape." : "";
-}
-
-function positioningMessage(status, missing) {
-  if (status === "none") {
-    return "No body detected. Put the phone on the floor, to your side, " +
-           "with your whole body in view.";
-  }
-  if (missing.length === 0) {
-    return "Hold still. Your body line is unclear to the camera.";
-  }
-  return "Can't see your " + missing.join(", ") +
-         ". Move the phone back or sideways so your whole body is in frame.";
-}
-
-/* ============================================================
-   10. PER-FRAME RESULT HANDLING
-   ============================================================ */
-function onUnreliable(status, missing) {
-  track.lostFrames++;
-  updateTrackingUI({
-    status: status, side: track.side, elbow: null, align: null
-  });
-  if (track.lostFrames < S.cfg.lostFramesLimit) return;
-
-  if (track.tracking) {
-    track.tracking = false;
-    track.wasLost = true;
-    resetSmoothing();
-    engineTrackingLost();              // defined in Part 3
-  }
-  setOverlayMsg(positioningMessage(status, missing) + orientationHint(),
-                "warn");
-  speakKey(status === "none" ? "noBody" : "partialBody", { keyGapMs: 10000 });
-}
-
-function handleResult(result) {
-  if (!S.running) return;
-  clearOverlay();
-  const t = nowMs();
-  const lms = result && result.landmarks && result.landmarks[0];
-  if (!lms) {
-    onUnreliable("none", []);
-    return;
-  }
-
-  const a = analyzePose(lms);
-  drawSkeleton(lms, a);
-
-  if (a.status !== "full") {
-    onUnreliable(a.status, a.missing);
-    return;
-  }
-
-  track.lostFrames = 0;
-  if (!track.tracking) {
-    track.tracking = true;
-    if (track.wasLost) {
-      track.wasLost = false;
-      engineTrackingRecovered();       // defined in Part 3
-    }
-  }
-
-  const elbow = smooth("elbow", a.elbow);
-  const align = smooth("align", a.align);
-  updateTrackingUI({
-    status: "full", side: a.side, elbow: elbow, align: align
-  });
-  engineUpdate({                       // defined in Part 3
-    t: t, elbow: elbow, align: align, tilt: a.tilt,
-    side: a.side, sideChanged: a.sideChanged
-  });
-}
-
-/* ============================================================
-   11. RENDER LOOP
-   ============================================================ */
-let lastTs = 0;
-let detectErrors = 0;
-
-function loop() {
-  if (!S.running) return;
-  S.rafId = requestAnimationFrame(loop);   // scheduled first so Stop can cancel it
-
-  const v = el.video;
-  if (!S.landmarker || v.readyState < 2 || v.videoWidth === 0) return;
-  if (v.videoWidth !== S.videoW || v.videoHeight !== S.videoH) {
-    syncCanvasToVideo();
-  }
-  if (v.currentTime === S.lastVideoTime) return;   // no new frame yet
-  S.lastVideoTime = v.currentTime;
-
-  let ts = nowMs();
-  if (ts <= lastTs) ts = lastTs + 1;               // timestamps must increase
-  lastTs = ts;
-
-  let result;
-  try {
-    result = S.landmarker.detectForVideo(v, ts);
-    detectErrors = 0;
-  } catch (err) {
-    detectErrors++;
-    console.warn("detectForVideo failed:", err);
-    if (detectErrors >= 5) {
-      showError(
-        "Pose detection keeps failing, so the camera was stopped.\n" +
-        describeError(err)
+      landmarker = await PoseLandmarker.createFromOptions(
+        vision,
+        {
+          baseOptions: {
+            modelAssetPath: modelUrl,
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.55,
+          minPosePresenceConfidence: 0.55,
+          minTrackingConfidence: 0.55
+        }
       );
-      stopCamera();
-    }
-    return;
-  }
-  handleResult(result);
-}
 
-/* ============================================================
-   12. CAMERA CONTROL
-   ============================================================ */
-let starting = false;
-let startToken = 0;
+    } catch (gpuError) {
+      console.warn("GPU unavailable. Trying CPU.", gpuError);
 
-function updateCameraButtons() {
-  el.btnStart.disabled = !!S.stream || starting;
-  el.btnStop.disabled = !(S.stream || starting);
-}
+      el.loadingText.textContent =
+        "GPU unavailable. Loading CPU model...";
 
-function explainCameraError(err) {
-  const name = err && err.name ? err.name : "";
-  let msg;
-  if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-    msg = "Camera permission was denied. Allow camera access for this " +
-          "site in Chrome's site settings, then tap Start camera again.";
-  } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-    msg = "No camera was found on this device.";
-  } else if (name === "NotReadableError" || name === "TrackStartError") {
-    msg = "The camera could not be opened. Another app or tab may be " +
-          "using it. Close other camera apps and try again.";
-  } else if (name === "OverconstrainedError") {
-    msg = "This camera does not support the requested settings. Try " +
-          "another camera.";
-  } else if (name === "SecurityError") {
-    msg = "The browser blocked camera access. The page must be served " +
-          "over HTTPS (GitHub Pages and Vercel both are).";
-  } else if (name === "NoMediaDevices") {
-    msg = "This browser has no camera API available. Use Chrome over " +
-          "HTTPS.";
-  } else {
-    msg = "The camera failed to start.";
-  }
-  return msg + "\n" + describeError(err);
-}
-
-function buildConstraints() {
-  const v = {
-    width: { ideal: 1280 }, height: { ideal: 720 },
-    frameRate: { ideal: 30 }
-  };
-  if (S.deviceId) v.deviceId = { exact: S.deviceId };
-  else v.facingMode = { ideal: S.facing };
-  return { video: v, audio: false };
-}
-
-async function openStream() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    const e = new Error("navigator.mediaDevices.getUserMedia is unavailable");
-    e.name = "NoMediaDevices";
-    throw e;
-  }
-  try {
-    return await navigator.mediaDevices.getUserMedia(buildConstraints());
-  } catch (err) {
-    if (S.deviceId &&
-        (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
-      S.deviceId = "";                    // saved camera vanished, use default
-      el.cameraSelect.value = "";
-      return await navigator.mediaDevices.getUserMedia(buildConstraints());
-    }
-    throw err;
-  }
-}
-
-function waitForVideoReady() {
-  const v = el.video;
-  return new Promise((resolve, reject) => {
-    const t0 = nowMs();
-    v.play().catch(() => { /* polling below reports a real failure */ });
-    (function check() {
-      if (!v.srcObject) {
-        const e = new Error("Camera start cancelled");
-        e.name = "Aborted";
-        return reject(e);
-      }
-      if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
-        return resolve();
-      }
-      if (nowMs() - t0 > 10000) {
-        return reject(new Error(
-          "The camera opened but produced no video frames within 10 seconds."
-        ));
-      }
-      setTimeout(check, 100);
-    })();
-  });
-}
-
-async function refreshCameraList(currentId) {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-    return;
-  }
-  try {
-    const devs = await navigator.mediaDevices.enumerateDevices();
-    const cams = devs.filter((d) => d.kind === "videoinput");
-    const sel = el.cameraSelect;
-    while (sel.options.length > 1) sel.remove(1);   // keep "Default camera"
-    cams.forEach((c, i) => {
-      const opt = document.createElement("option");
-      opt.value = c.deviceId;
-      opt.textContent = c.label || ("Camera " + (i + 1));
-      sel.appendChild(opt);
-    });
-    sel.value = currentId || S.deviceId || "";
-  } catch (err) {
-    console.warn("enumerateDevices failed:", err);
-  }
-}
-
-function onTrackEnded() {
-  if (!S.stream) return;
-  showError("The camera stopped unexpectedly. It may have been " +
-            "disconnected or taken by another app.");
-  stopCamera();
-}
-
-async function startCamera() {
-  if (starting) return;
-  starting = true;
-  primeVoice();                 // must run inside the tap, before any await
-  clearError();
-  if (S.stream) stopCamera();
-  const myToken = ++startToken;
-  updateCameraButtons();
-  setChip(el.chipCamera, "Camera: starting...", "warn");
-  setOverlayMsg("Starting camera...", "warn");
-
-  try {
-    const stream = await openStream();
-    if (myToken !== startToken) {          // Stop was tapped meanwhile
-      stream.getTracks().forEach((t) => t.stop());
-      return;
-    }
-    S.stream = stream;
-    updateCameraButtons();
-    const vt = stream.getVideoTracks()[0];
-    if (!vt) throw new Error("The camera returned no video track.");
-    vt.addEventListener("ended", onTrackEnded);
-
-    el.video.srcObject = stream;
-    await waitForVideoReady();
-    if (myToken !== startToken) return;
-
-    syncCanvasToVideo();
-    const settings = vt.getSettings ? vt.getSettings() : {};
-    applyMirror(settings);
-    await refreshCameraList(settings.deviceId);
-    el.placeholder.style.display = "none";
-
-    const ok = await loadModel();
-    if (myToken !== startToken) return;
-    if (!ok) {                             // error already shown by loadModel
-      stopCamera();
-      return;
+      landmarker = await PoseLandmarker.createFromOptions(
+        vision,
+        {
+          baseOptions: {
+            modelAssetPath: modelUrl,
+            delegate: "CPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.55,
+          minPosePresenceConfidence: 0.55,
+          minTrackingConfidence: 0.55
+        }
+      );
     }
 
-    S.running = true;
-    S.lastVideoTime = -1;
-    detectErrors = 0;
-    resetTracking();
-    const w = S.videoW, h = S.videoH;
-    setChip(el.chipCamera,
-      "Camera: on " + w + "x" + h, "ok");
-    setOverlayMsg("Get into the top plank position." + orientationHint(),
-                  "warn");
-    S.rafId = requestAnimationFrame(loop);
-  } catch (err) {
-    if (err && err.name === "Aborted") return;
-    showError(explainCameraError(err));
-    stopCamera();
+    state.poseLandmarker = landmarker;
+    state.modelReady = true;
+
+    setChip(el.modelStatus, "Model: Ready", "good");
+
+    console.log("MediaPipe Full model loaded.");
+
+  } catch (error) {
+    console.error("Model loading failed:", error);
+
+    setChip(el.modelStatus, "Model: Error", "bad");
+
+    showMessage(
+      "Model failed to load",
+      "Check your internet connection, reload the page and try again."
+    );
+
+    throw error;
+
   } finally {
-    starting = false;
-    updateCameraButtons();
+    state.loading = false;
+    hideLoading();
+    updateCameraInfo();
   }
 }
 
-function stopCamera() {
-  startToken++;                            // cancels any start in progress
-  S.running = false;
-  if (S.rafId) cancelAnimationFrame(S.rafId);
-  S.rafId = 0;
-  if (S.stream) {
-    S.stream.getTracks().forEach((t) => t.stop());
-    S.stream = null;
+/* =========================================
+   7. CAMERA MANAGEMENT
+========================================= */
+
+async function openCamera() {
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    throw new Error(
+      "Camera access is unavailable. Open the website using HTTPS in a supported browser."
+    );
   }
-  try { el.video.pause(); } catch (e) { /* ignore */ }
+
+  const constraints = {
+    audio: false,
+    video: {
+      facingMode: { ideal: state.facingMode },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30, max: 30 }
+    }
+  };
+
+  const stream =
+    await navigator.mediaDevices.getUserMedia(constraints);
+
+  el.video.srcObject = stream;
+
+  try {
+    await new Promise((resolve, reject) => {
+      if (el.video.readyState >= 1) {
+        resolve();
+        return;
+      }
+
+      el.video.onloadedmetadata = resolve;
+      el.video.onerror = reject;
+    });
+
+    await el.video.play();
+
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop());
+    throw error;
+  }
+
+  state.cameraStream = stream;
+  state.cameraReady = true;
+
+  el.stage.classList.toggle(
+    "mirrored",
+    state.facingMode === "user"
+  );
+
+  syncCanvas();
+
+  el.start.disabled = true;
+  el.stop.disabled = false;
+  el.switch.disabled = false;
+
+  updateCameraInfo();
+  updateOrientation();
+
+  return stream;
+}
+
+function closeCamera() {
+  stopTracking();
+
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach(track => {
+      track.stop();
+    });
+  }
+
+  state.cameraStream = null;
+  state.cameraReady = false;
+
   el.video.srcObject = null;
-  clearOverlay();
-  S.lastVideoTime = -1;
-  resetTracking();
-  engineReset("camera stopped");           // defined in Part 3
-  stopVoice();
-  el.placeholder.style.display = "";
-  setOverlayMsg("");
-  setChip(el.chipCamera, "Camera: off", "");
-  updateTrackingUI(null);
-  updateCameraButtons();
+
+  ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+  el.canvas.width = 1;
+  el.canvas.height = 1;
+
+  el.start.disabled = false;
+  el.stop.disabled = true;
+  el.switch.disabled = true;
+
+  setChip(el.bodyStatus, "Body: Not detected", "wait");
+  setChip(el.landmarkStatus, "Body sections: 0 / 8", "wait");
+
+  state.lastBodyFeedback = "";
+
+  updateCameraInfo();
+
+  showMessage(
+    "Camera stopped",
+    "Press Start Camera when you're ready."
+  );
+
+  updateOrientation();
 }
 
 async function switchCamera() {
-  if (starting) {
-    setOverlayMsg("Camera is still starting. Try again in a moment.", "warn");
-    return;
-  }
-  S.facing = S.facing === "user" ? "environment" : "user";
-  S.deviceId = "";
-  el.cameraSelect.value = "";
-  if (S.stream) {
-    await startCamera();                   // restarts with the other camera
-  } else {
-    applyMirror(null);
-    setChip(el.chipCamera,
-      "Camera: " + (S.facing === "user" ? "front" : "rear") + " (off)", "");
-  }
-}
+  if (state.loading || !state.cameraReady) return;
 
-async function onCameraSelected() {
-  if (starting) {
-    el.cameraSelect.value = S.deviceId;    // revert, start is in progress
-    setOverlayMsg("Camera is still starting. Try again in a moment.", "warn");
-    return;
-  }
-  S.deviceId = el.cameraSelect.value;
-  if (S.stream) await startCamera();
-}
- /* ============================================================
-   13. SETTINGS PANEL
-   ============================================================ */
-const CFG_KEY = "pushupcoach.cfg.v1";
+  const previousMode = state.facingMode;
 
-function validateCfg(c) {
-  for (const k of Object.keys(DEFAULTS)) {
-    if (typeof c[k] !== "number" || !isFinite(c[k])) {
-      return "Setting \"" + k + "\" must be a number.";
-    }
-  }
-  if (!(c.bottomAngle >= 30 && c.bottomAngle < c.startAngle &&
-        c.startAngle < c.topAngle && c.topAngle <= 180)) {
-    return "Angles must satisfy: 30 <= bottom < start lowering < top <= 180.";
-  }
-  if (!Number.isInteger(c.bottomFrames) || c.bottomFrames < 1 ||
-      !Number.isInteger(c.badAlignFrames) || c.badAlignFrames < 1 ||
-      !Number.isInteger(c.lostFramesLimit) || c.lostFramesLimit < 1) {
-    return "Frame counts must be whole numbers of at least 1.";
-  }
-  if (c.alignMinAngle < 90 || c.alignMinAngle > 180) {
-    return "Min body line must be between 90 and 180.";
-  }
-  if (c.movementTimeoutMs < 1000) return "Timeout must be at least 1000 ms.";
-  if (c.cooldownMs < 0) return "Cooldown cannot be negative.";
-  if (c.minVisibility < 0.1 || c.minVisibility > 0.95) {
-    return "Min landmark visibility must be between 0.1 and 0.95.";
-  }
-  return "";
-}
+  stopTracking();
 
-function cfgToInputs() {
-  for (const k of Object.keys(el.cfg)) {
-    if (el.cfg[k]) el.cfg[k].value = String(S.cfg[k]);
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach(track => {
+      track.stop();
+    });
   }
-}
 
-function saveCfg() {
-  try { localStorage.setItem(CFG_KEY, JSON.stringify(S.cfg)); }
-  catch (e) { /* storage may be blocked; settings just won't persist */ }
-}
+  state.cameraStream = null;
+  state.cameraReady = false;
 
-function loadSavedCfg() {
+  state.facingMode =
+    state.facingMode === "user" ? "environment" : "user";
+
   try {
-    const raw = localStorage.getItem(CFG_KEY);
-    if (!raw) return;
-    const o = JSON.parse(raw);
-    const cand = { ...DEFAULTS };
-    for (const k of Object.keys(DEFAULTS)) {
-      if (typeof o[k] === "number") cand[k] = o[k];
-    }
-    if (!validateCfg(cand)) S.cfg = cand;
-  } catch (e) { /* ignore corrupt saved settings */ }
-}
+    await openCamera();
+    startTracking();
 
-function applyCfgFromInputs() {
-  const cand = { ...S.cfg };
-  for (const k of Object.keys(el.cfg)) {
-    cand[k] = Number(el.cfg[k].value);
-  }
-  const problem = validateCfg(cand);
-  if (problem) {
-    showError("Settings not applied. " + problem);
-    return;
-  }
-  clearError();
-  S.cfg = cand;
-  saveCfg();
-  engineReset("settings changed");
-}
+  } catch (error) {
+    console.error("Camera switch failed:", error);
 
-function restoreDefaultCfg() {
-  S.cfg = { ...DEFAULTS };
-  cfgToInputs();
-  saveCfg();
-  clearError();
-  engineReset("settings restored");
-}
+    state.facingMode = previousMode;
 
-/* ============================================================
-   14. REP ENGINE (state machine)
-   WAITING -> READY -> LOWERING -> BOTTOM -> ASCENDING -> WAITING
-   Every finished attempt goes through finishRep(), which resets
-   all movement data, so a rep can only be counted once.
-   ============================================================ */
-const PHASE = {
-  WAITING: "WAITING", READY: "READY", LOWERING: "LOWERING",
-  BOTTOM: "BOTTOM", ASCENDING: "ASCENDING"
-};
-const TOP_STABLE_FRAMES = 4;    // frames at the top before READY
-const ASCEND_DELTA = 15;        // degrees of rise that count as direction change
-const FLASH_MS = 3500;          // how long a result stays on the overlay
+    try {
+      await openCamera();
+      startTracking();
 
-const E = {
-  phase: PHASE.WAITING,
-  topFrames: 0,
-  bottomFrames: 0,
-  badAlign: 0,
-  repActive: false,
-  repStart: 0,
-  minElbow: 180,
-  peak: 0,
-  reachedDepth: false,
-  cooldownUntil: 0,
-  flash: null,        // { text, kind, until }
-  hint: "",
-  lastElbow: null
-};
+    } catch (restoreError) {
+      console.error("Camera restore failed:", restoreError);
+      closeCamera();
 
-function resetRepData() {
-  E.repActive = false;
-  E.repStart = 0;
-  E.minElbow = 180;
-  E.peak = 0;
-  E.reachedDepth = false;
-  E.bottomFrames = 0;
-  E.badAlign = 0;
-}
-
-function setPhase(p) {
-  E.phase = p;
-  el.phaseBadge.textContent = p;
-  el.statPhase.textContent = p;
-}
-
-function updateCounts() {
-  el.statValid.textContent = String(S.valid);
-  el.statRejected.textContent = String(S.rejected);
-  el.statIncomplete.textContent = String(S.incomplete);
-}
-
-function setReason(text, kind) {
-  el.reasonBox.className = "card reason-box" + (kind ? " " + kind : "");
-  el.reasonBox.textContent = text;
-}
-
-function phaseMessage() {
-  switch (E.phase) {
-    case PHASE.READY:
-      return { text: "Ready. Start your push-up.", kind: "ok" };
-    case PHASE.LOWERING:
-      return { text: "Lower with control.", kind: "" };
-    case PHASE.BOTTOM:
-      return { text: "Good depth. Push up.", kind: "ok" };
-    case PHASE.ASCENDING:
-      return { text: "Push all the way up.", kind: "" };
-    default:
-      return {
-        text: E.hint ||
-          "Get into the top position: arms straight, body in a line.",
-        kind: "warn"
-      };
-  }
-}
-
-function renderEngineUI(elbow) {
-  let depth = "--", color = "";
-  if (E.repActive) {
-    if (E.reachedDepth) {
-      depth = "Reached"; color = "var(--good)";
-    } else if (elbow !== null && elbow <= S.cfg.bottomAngle + 15) {
-      depth = "Almost"; color = "var(--warn)";
-    } else {
-      depth = "Not yet"; color = "var(--muted)";
+      showMessage(
+        "Camera unavailable",
+        "Could not open either camera. Check camera permissions."
+      );
     }
   }
-  el.statDepth.textContent = depth;
-  el.statDepth.style.color = color;
+}
 
-  if (S.running) {
-    let m;
-    if (E.flash && nowMs() < E.flash.until) {
-      m = E.flash;
-    } else {
-      E.flash = null;
-      m = phaseMessage();
-    }
-    setOverlayMsg(m.text, m.kind);
+/* =========================================
+   8. VIDEO AND CANVAS SIZE
+========================================= */
+
+function syncCanvas() {
+  const width = el.video.videoWidth;
+  const height = el.video.videoHeight;
+
+  if (!width || !height) return;
+
+  if (
+    el.canvas.width !== width ||
+    el.canvas.height !== height
+  ) {
+    el.canvas.width = width;
+    el.canvas.height = height;
+  }
+
+  updateCameraInfo();
+}
+
+/* =========================================
+   9. LANDMARK VISIBILITY
+========================================= */
+
+function landmarkVisibility(landmark) {
+  if (!landmark) return 0;
+
+  if (typeof landmark.visibility === "number") {
+    return landmark.visibility;
+  }
+
+  return 0;
+}
+
+function groupVisible(landmarks, indices, threshold = 0.45) {
+  return indices.some(index => {
+    return landmarkVisibility(landmarks[index]) >= threshold;
+  });
+}
+
+function checkFullBody(landmarks) {
+  const checks = {
+    head: groupVisible(landmarks, BODY_GROUPS.head, 0.35),
+    shoulders: groupVisible(landmarks, BODY_GROUPS.shoulders),
+    elbows: groupVisible(landmarks, BODY_GROUPS.elbows),
+    wrists: groupVisible(landmarks, BODY_GROUPS.wrists),
+    hips: groupVisible(landmarks, BODY_GROUPS.hips),
+    knees: groupVisible(landmarks, BODY_GROUPS.knees),
+    ankles: groupVisible(landmarks, BODY_GROUPS.ankles),
+    feet: groupVisible(landmarks, BODY_GROUPS.feet, 0.35)
+  };
+
+  const visibleCount =
+    Object.values(checks).filter(Boolean).length;
+
+  const fullBody = visibleCount === 8;
+
+  let message = "Full body visible";
+
+  if (!checks.head) {
+    message = "Move back so your head is visible.";
+  } else if (!checks.shoulders) {
+    message = "Show your shoulders.";
+  } else if (!checks.elbows) {
+    message = "Show your elbows.";
+  } else if (!checks.wrists) {
+    message = "Show your hands and wrists.";
+  } else if (!checks.hips) {
+    message = "Show your hips.";
+  } else if (!checks.knees) {
+    message = "Show your knees.";
+  } else if (!checks.ankles || !checks.feet) {
+    message = "Show your ankles and feet.";
+  }
+
+  return {
+    fullBody,
+    checks,
+    visibleCount,
+    message
+  };
+}
+
+/* =========================================
+   10. DRAW THE BODY SKELETON
+========================================= */
+
+function drawPose(landmarks) {
+  const width = el.canvas.width;
+  const height = el.canvas.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  if (!landmarks || landmarks.length !== 33) return;
+
+  ctx.lineWidth = Math.max(2, width * 0.003);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for (const [startIndex, endIndex] of CONNECTIONS) {
+    const a = landmarks[startIndex];
+    const b = landmarks[endIndex];
+
+    if (!a || !b) continue;
+
+    if (
+      landmarkVisibility(a) < 0.35 ||
+      landmarkVisibility(b) < 0.35
+    ) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x * width, a.y * height);
+    ctx.lineTo(b.x * width, b.y * height);
+    ctx.strokeStyle = "#40e08a";
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < landmarks.length; i++) {
+    const point = landmarks[i];
+
+    if (landmarkVisibility(point) < 0.35) continue;
+
+    ctx.beginPath();
+    ctx.arc(
+      point.x * width,
+      point.y * height,
+      Math.max(3, width * 0.004),
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    ctx.lineWidth = Math.max(1, width * 0.0015);
+    ctx.strokeStyle = "#159e59";
+    ctx.stroke();
   }
 }
 
-/* Ends the current attempt exactly once. result is one of
-   "valid", "rejected", "incomplete". */
-function finishRep(result, reason, voiceKey, voiceText) {
-  if (!E.repActive) return;            // guards against double counting
-  E.repActive = false;
-  const t = nowMs();
-  let text, kind;
+/* =========================================
+   11. TRACKING FEEDBACK
+========================================= */
 
-  if (result === "valid") {
-    S.valid++;
-    text = "Valid rep #" + S.valid + ".";
-    kind = "ok";
-  } else if (result === "rejected") {
-    S.rejected++;
-    text = "Rejected: " + reason;
-    kind = "bad";
-  } else {
-    S.incomplete++;
-    text = "Incomplete: " + reason;
-    kind = "warn";
+function updateBodyFeedback(landmarks) {
+  const result = checkFullBody(landmarks);
+
+  if (result.fullBody) {
+    setChip(
+      el.bodyStatus,
+      "Body: FULLY VISIBLE",
+      "good"
+    );
+
+    setChip(
+      el.landmarkStatus,
+      "Body sections: 8 / 8",
+      "good"
+    );
+
+    showMessage(
+      "Full body detected",
+      "Your body is visible. Keep the phone still and maintain a side view."
+    );
+
+    announceBodyFeedback(
+      "full",
+      "Your full body is visible. Get ready."
+    );
+
+    return result;
   }
 
-  resetRepData();
-  E.topFrames = 0;
-  E.hint = "";
-  E.cooldownUntil = t + S.cfg.cooldownMs;
-  setPhase(PHASE.WAITING);
-  updateCounts();
-  setReason("Last result: " + text, kind === "ok" ? "ok" :
-            (kind === "bad" ? "bad" : ""));
-  E.flash = { text: text, kind: kind, until: t + FLASH_MS };
-  speak(voiceKey, voiceText || VOICE_TEXT[voiceKey],
-        { urgent: true, keyGapMs: 0 });
-  renderEngineUI(E.lastElbow);
-}
+  setChip(
+    el.bodyStatus,
+    "Body: INCOMPLETE",
+    "bad"
+  );
 
-function beginRep(f) {
-  E.repActive = true;
-  E.repStart = f.t;
-  E.minElbow = f.elbow;
-  E.peak = f.elbow;
-  E.reachedDepth = false;
-  E.bottomFrames = 0;
-  E.badAlign = 0;
-  setPhase(PHASE.LOWERING);
-  speakKey("lowering");
-}
-
-/* WAITING and READY: no rep in progress */
-function stepIdle(f, alignOk, flat) {
-  const c = S.cfg;
-  if (E.phase === PHASE.WAITING) {
-    if (flat && alignOk && f.elbow >= c.topAngle) {
-      E.hint = "Hold still at the top...";
-      E.topFrames++;
-      if (E.topFrames >= TOP_STABLE_FRAMES) {
-        E.hint = "";
-        setPhase(PHASE.READY);
-        speakKey("ready");
-      }
-    } else {
-      E.topFrames = 0;
-      if (!flat) E.hint = "Get into a push-up position: body low and level.";
-      else if (!alignOk) E.hint = "Straighten your body line.";
-      else E.hint = "Straighten your arms at the top.";
-    }
-    return;
-  }
-  /* READY */
-  if (!flat || !alignOk) {
-    E.topFrames = 0;
-    setPhase(PHASE.WAITING);
-    return;
-  }
-  if (f.elbow < c.startAngle) beginRep(f);
-}
-
-/* Top reached again: valid only if depth was reached earlier */
-function topReached() {
-  if (E.reachedDepth) {
-    finishRep("valid", "", "valid");
-  } else {
-    finishRep("rejected",
-      "too shallow. You did not get low enough (about " +
-      Math.round(S.cfg.bottomAngle) + "\u00B0 elbow angle needed).",
-      "shallow");
-  }
-}
-
-/* LOWERING, BOTTOM, ASCENDING: rep in progress */
-function stepRep(f) {
-  const c = S.cfg;
-  const rise = Math.min(c.bottomAngle + 10, c.topAngle - 5);
-
-  if (E.phase === PHASE.LOWERING) {
-    if (f.elbow <= c.bottomAngle) {
-      E.bottomFrames++;
-      if (E.bottomFrames >= c.bottomFrames) {
-        E.reachedDepth = true;
-        setPhase(PHASE.BOTTOM);
-        speakKey("depth");
-      }
-    } else {
-      E.bottomFrames = 0;
-    }
-    if (E.phase !== PHASE.LOWERING) return;
-    if (f.elbow >= c.topAngle) { topReached(); return; }
-    if (f.elbow > E.minElbow + ASCEND_DELTA) {
-      E.peak = f.elbow;
-      setPhase(PHASE.ASCENDING);
-    }
-    return;
-  }
-
-  if (E.phase === PHASE.BOTTOM) {
-    if (f.elbow >= c.topAngle) { topReached(); return; }
-    if (f.elbow > rise) {
-      E.peak = f.elbow;
-      setPhase(PHASE.ASCENDING);
-      speakKey("pushUp");
-    }
-    return;
-  }
-
-  /* ASCENDING */
-  if (f.elbow > E.peak) E.peak = f.elbow;
-  if (f.elbow >= c.topAngle) { topReached(); return; }
-  if (f.elbow < E.peak - ASCEND_DELTA) {        // went down again
-    E.bottomFrames = 0;
-    setPhase(E.reachedDepth && f.elbow <= c.bottomAngle
-      ? PHASE.BOTTOM : PHASE.LOWERING);
-  }
-}
-
-/* Called once per reliable frame from handleResult() */
-function engineUpdate(f) {
-  E.lastElbow = f.elbow;
-  const c = S.cfg;
-
-  if (f.sideChanged && E.repActive) {
-    finishRep("incomplete",
-      "the tracked body side changed in the middle of the rep.", "lost");
-    return;
-  }
-  if (f.t < E.cooldownUntil) {                  // cooldown after a result
-    renderEngineUI(f.elbow);
-    return;
-  }
-
-  const alignOk = f.align >= c.alignMinAngle;
-  const flat = f.tilt <= MAX_TILT_DEG;
-
-  if (E.repActive) {
-    if (f.t - E.repStart > c.movementTimeoutMs) {
-      finishRep("incomplete",
-        "the rep took longer than " + Math.round(c.movementTimeoutMs / 1000) +
-        " seconds.", "timeout", "Incomplete. Too slow.");
-      return;
-    }
-    if (f.elbow < E.minElbow) E.minElbow = f.elbow;
-    E.badAlign = alignOk ? 0 : E.badAlign + 1;
-    if (E.badAlign >= c.badAlignFrames) {
-      finishRep("rejected",
-        "your body line broke (hips sagging or piking up). " +
-        "Keep shoulders, hips and ankles in one line.", "alignment");
-      return;
-    }
-    stepRep(f);
-  } else {
-    stepIdle(f, alignOk, flat);
-  }
-  renderEngineUI(f.elbow);
-}
-
-/* Body lost for long enough: an active rep cannot be valid */
-function engineTrackingLost() {
-  if (E.repActive) {
-    finishRep("incomplete", "tracking was lost during the rep.", "lost");
-  } else {
-    E.topFrames = 0;
-    if (E.phase !== PHASE.WAITING) setPhase(PHASE.WAITING);
-    speakKey("lost", { keyGapMs: 8000 });
-  }
-}
-
-function engineTrackingRecovered() {
-  resetRepData();
-  E.topFrames = 0;
-  E.flash = null;
-  E.hint = "";
-  setPhase(PHASE.WAITING);
-  speakKey("recovered", { keyGapMs: 5000 });
-}
-
-/* Silent reset (camera stopped, settings changed). Not counted. */
-function engineReset(reason) {
-  resetRepData();
-  E.topFrames = 0;
-  E.cooldownUntil = 0;
-  E.flash = null;
-  E.hint = "";
-  E.lastElbow = null;
-  setPhase(PHASE.WAITING);
-  renderEngineUI(null);
-}
-
-/* ============================================================
-   15. BUTTONS AND PAGE EVENTS
-   ============================================================ */
-el.btnStart.addEventListener("click", () => { startCamera(); });
-el.btnStop.addEventListener("click", () => { stopCamera(); });
-el.btnSwitch.addEventListener("click", () => { switchCamera(); });
-el.cameraSelect.addEventListener("change", () => { onCameraSelected(); });
-
-el.btnVoice.addEventListener("click", () => {
-  voice.enabled = !voice.enabled;
-  el.btnVoice.textContent = "Voice coach: " + (voice.enabled ? "ON" : "OFF");
-  if (voice.enabled) primeVoice();
-  else stopVoice();
-});
-
-el.btnReset.addEventListener("click", () => {
-  S.valid = 0;
-  S.rejected = 0;
-  S.incomplete = 0;
-  updateCounts();
-  setReason("Last result: none yet.", "");
-  engineReset("counts reset");
-});
-
-el.btnApplyCfg.addEventListener("click", applyCfgFromInputs);
-el.btnDefaultCfg.addEventListener("click", restoreDefaultCfg);
-
-/* Release the camera when the page closes or is hidden */
-window.addEventListener("pagehide", () => { stopCamera(); });
-window.addEventListener("beforeunload", () => { stopCamera(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && S.stream) {
-    stopCamera();
-    showError("The camera was stopped because the page went to the " +
-              "background or the screen turned off.");
-  }
-});
-
-/* ============================================================
-   16. STARTUP
-   ============================================================ */
-loadSavedCfg();
-cfgToInputs();
-updateCounts();
-setPhase(PHASE.WAITING);
-renderEngineUI(null);
-updateCameraButtons();
-
-if (!("speechSynthesis" in window)) {
-  voice.enabled = false;
-  el.btnVoice.disabled = true;
-  el.btnVoice.textContent = "Voice not supported";
-}
-if (!window.isSecureContext) {
-  showError("This page is not in a secure context, so the browser will " +
-            "block the camera. Open it over HTTPS.");
-} else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-  showError("This browser has no camera API. Use Chrome on Android.");
-}
-</script>
-</body>
-</html>
+  setChip(
+    el.landmarkStatus,
+    "Body sections: " 
