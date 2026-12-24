@@ -1,0 +1,31 @@
+:root{--bg:#06100b;--card:#0d1f16;--line:#1f4a34;--text:#effaf3;--dim:#93b5a2;--go:#5fe39a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,sans-serif}
+main{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;flex:1;min-height:0;min-width:0;background:#000}
+#view,video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#view.mirror{transform:scaleX(-1)}
+#status,#guide{position:absolute;left:8px;right:8px;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
+#status{top:8px;font-size:14px;color:var(--go)}
+#guide{bottom:8px;font-size:clamp(18px,4.5vmin,30px);font-weight:700}
+#panel{padding:8px 12px;background:var(--card);border-top:2px solid var(--line);display:grid;gap:6px}
+#score{display:flex;align-items:baseline;justify-content:center;gap:10px}
+#count{font-size:clamp(56px,14vmin,120px);line-height:1;font-variant-numeric:tabular-nums;color:var(--go)}
+#count.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.15)}}
+dl{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+dt,#score span,label{font-size:13px;color:var(--dim)}
+dd{font-size:18px;font-weight:700}
+#form{font-size:13px;text-align:center}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.primary{grid-column:1/-1;background:var(--go);color:#032012;font-weight:700}
+label{display:flex;align-items:center;justify-content:center;gap:6px}
+:focus-visible{outline:3px solid var(--go)}
+@media (orientation:landscape){
+  main{flex-direction:row}
+  #panel{width:clamp(210px,30vw,320px);align-content:start;overflow-y:auto;border:0;border-left:2px solid var(--line)}
+  #count{font-size:clamp(52px,18vh,110px)}
+  button,select{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){#count.pop{animation:none}}
