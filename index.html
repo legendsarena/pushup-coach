@@ -958,8 +958,29 @@ startButton.addEventListener("click", startCamera);
 stopButton.addEventListener("click", stopCamera);
 
 switchButton.addEventListener("click", async () => {
-  cameraChoice.value = cameraChoice.value === "user" ? "environment" : "user";
+  cameraChoice.value =
+    cameraChoice.value === "user" ? "environment" : "user";
+
   if (running) await startCamera();
+});
+
+/* RESTART CAMERA AFTER PHONE ROTATION */
+let orientationRestartTimer = null;
+
+window.addEventListener("orientationchange", () => {
+  if (!running) return;
+
+  if (orientationRestartTimer !== null) {
+    clearTimeout(orientationRestartTimer);
+  }
+
+  orientationRestartTimer = setTimeout(() => {
+    orientationRestartTimer = null;
+
+    if (running) {
+      startCamera();
+    }
+  }, 700);
 });
 
 window.addEventListener("pagehide", stopCamera);
